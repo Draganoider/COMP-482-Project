@@ -40,11 +40,19 @@ A small sample containing 30 nodes and 55 directed edges is saved in data/palisa
 
 ### Reproducing the road-network experiments
 
-The original Pacific Palisades road network is included in the repository at `data/raw/palisades_roads.graphml`. This fixed dataset contains 874 nodes and 2,303 directed edges with estimated capacities.
+### Reproducing the road-network experiments
 
-To reproduce the experiments, use the committed GraphML file rather than downloading a new road network.
+The Pacific Palisades road network is downloaded from OpenStreetMap using OSMnx. Downloaded datasets in `data/raw/` are intentionally excluded from Git, following the project's repository rules.
 
-From the repository root, run:
+From the repository root, install the project's Python dependencies and generate the road network:
+
+```bash
+python experiments/fetch_roads.py
+```
+
+This saves the network to `data/raw/palisades_roads.graphml`.
+
+Then run the experiments:
 
 ```bash
 python experiments/e1_max_flow.py
@@ -52,12 +60,11 @@ python experiments/e2_road_closures.py
 python experiments/e3_best_road_to_widen.py
 ```
 
-Each experiment saves its CSV results and figures in its corresponding folder under `results/`.
+Each experiment writes its CSV results and figures to its corresponding folder under `results/`.
 
-The `experiments/fetch_roads.py` script can download a new network from OpenStreetMap, but running it may overwrite the committed dataset and produce different results because OpenStreetMap data changes over time.
+**Reproducibility limitation:** OpenStreetMap data changes over time. Regenerating the network may result in different node counts, road capacities, maximum-flow values, and experiment results compared with the recorded findings. Execution times can also vary between computers.
 
-Experiment running times may also vary depending on the computer and Python environment.
-The scripts require the project's Python dependencies, including OSMnx and NetworkX. Downloading road data also requires internet access.
+The scripts require the project's Python dependencies, including OSMnx and NetworkX. Downloading the road data requires internet access.
 
 ## Maximum-Flow Validation
 
@@ -124,7 +131,7 @@ For the current network model, residential intersections represent potential eva
 
 ### Exit-node verification
 
-Using the committed `data/raw/palisades_roads.graphml` dataset, we identified two terminal-node candidates associated with the documented boundary roads:
+Using the original downloaded `data/raw/palisades_roads.graphml` dataset, we identified two terminal-node candidates associated with the documented boundary roads:
 
 | Road | Candidate node ID |
 |---|---|
