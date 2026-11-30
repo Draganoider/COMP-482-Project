@@ -55,7 +55,7 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
   covering the Pacific Palisades dataset, E1 algorithm comparisons, E2 road
   closures, E3 road widening, hypotheses H1–H3, and model limitations.
   Updated `docs/llm-wiki/findings.md` with verified experiment results.
-  @juanrazo
+  @JuanRazoCS1
 
 ### Changed
 
