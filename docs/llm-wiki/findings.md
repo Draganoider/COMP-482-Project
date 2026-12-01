@@ -100,10 +100,9 @@ python experiments/e1_max_flow.py
 python experiments/plot_e1.py
 ```
 
-**Commit:** `8abd041` (evacuation model, experiment code, and recorded results).
+**Commits:** `ff9aa52` (expanded benchmark and documentation), `a7d2811` (individual measurements and updated graph).
 
 **Machine:** Apple M4 Mac, 16 GiB RAM, macOS 27.2.1 (build 26B131), Python 3.11.0. CPU load and power conditions during benchmarking were not recorded.
-
 
 **Inputs:**
 - Randomly generated directed networks with 30, 100, 300, 1,000, 2,000, and 3,000 nodes, spanning two orders of magnitude.
