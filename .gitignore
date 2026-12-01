@@ -58,3 +58,5 @@ Desktop.ini
 # repository proper (results go in docs/llm-wiki/findings.md).
 /.scratch/
 *.local
+
+.venv311/
