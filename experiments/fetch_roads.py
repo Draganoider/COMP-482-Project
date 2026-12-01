@@ -1,3 +1,4 @@
+import os
 from collections import Counter
 from pathlib import Path
 
@@ -17,6 +18,11 @@ place = "Pacific Palisades, Los Angeles, California, USA"
 
 # Approximate center of Pacific Palisades
 center = (34.0481, -118.5269)
+
+ox.settings.overpass_url = os.environ.get(
+    "OVERPASS_URL",
+    "https://overpass-api.de/api",
+)
 
 def download_roads(center, distance=3000):
     """Download the drivable road network around a center point."""
