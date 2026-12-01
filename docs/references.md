@@ -26,7 +26,9 @@ and how to get it, so the download script and this page agree.
 |---|---|
 | Borgwardt, S. et al. (2024). *Evacuation Planning on Time-Expanded Networks with Integrated Wildfire Information*. [arXiv:2410.14500](https://arxiv.org/abs/2410.14500) | Related work: wildfire evacuation as max flow on a time-expanded network (layer 2). Cited in the proposal |
 | Transportation Research Board. *Highway Capacity Manual* | Traffic-capacity methodology referenced in the project proposal (plan D10). The implemented baseline uses an illustrative 800-cars/hour-per-directional-lane assumption, and the road-type sensitivity multipliers are not HCM-calibrated. The HCM edition and relevant methodology still require verification. |
-| FOX 11 Digital Team. (2025, January 7). [*Palisades fire chaos: Abandoned cars and traffic gridlock caught on video*](https://www.foxla.com/news/palisades-fire-abandoned-cars). FOX 11 Los Angeles. | Documents abandoned vehicles and severe traffic congestion during the January 2025 Palisades fire evacuation; cited as motivation in the project proposal. |
+| FOX 11 Digital Team. (2025, January 7). [*Palisades fire chaos: Abandoned cars and traffic gridlock caught on video*](https://www.foxla.com/news/palisades-fire-abandoned-cars). FOX 11 Los Angeles. | Documents abandoned vehicles and severe traffic congestion during the January 2025 Palisades fire evacuation; cited as motivation in the project proposal.|
+| Federal Highway Administration. *Simplified Highway Capacity Calculation Method*, Chapter 1. https://www.fhwa.dot.gov/policyinformation/pubs/pl18003/chap01.cfm | Supports planning-level capacity estimation and explains why capacity depends on facility characteristics and operating conditions. |
+| Federal Highway Administration. *Traffic Signal Timing Manual*, Chapter 3. https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter3.htm | Supports the signalized lane-group capacity relationship using adjusted saturation flow and effective green-time ratio. The project's assumed green-time ratio is not measured. |
 
 ## External code and libraries
 

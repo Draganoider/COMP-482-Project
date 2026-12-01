@@ -104,8 +104,24 @@ However, our model has several limitations. Road capacities were estimated rathe
 
 Our selected exit on Palisades Drive has not been independently verified as a safe evacuation destination. The artificial super-source connections allow flow from residential intersections without modeling actual household demand or vehicle availability.
 
-The model also does not account for traffic signals, intersection delays, travel times, traffic queues, shelter capacity, or changing wildfire conditions. Closing one directed road edge is not necessarily equivalent to closing an entire physical street, and we did not evaluate simultaneous road closures or combinations of road widenings.
+The original E1, E2, and E3 experiments do not explicitly model traffic-signal operations, intersection delays, travel times, traffic queues, shelter capacity, or changing wildfire conditions. A separate exploratory HCM-informed scenario introduces simplified capacity constraints at identified signalized intersections, but it does not reproduce actual signal timing, turning movements, or intersection delays. Closing one directed road edge is not necessarily equivalent to closing an entire physical street, and we did not evaluate simultaneous road closures or combinations of road widenings.
 
 Therefore, the maximum flow of 1,600 cars/hour represents idealized throughput under our network assumptions, not the number of people who could safely evacuate during a real wildfire.
 
 Overall, our experiments showed that Edmonds-Karp generally performed better on larger synthetic networks, while Ford-Fulkerson remained competitive on smaller networks and our Pacific Palisades model. Road closures outside one original minimum cut could still eliminate modeled flow, and widening a single road did not necessarily increase maximum-flow capacity.
+
+### Road-Capacity and Exit-Corridor Sensitivity
+
+The Pacific Palisades evacuation model uses estimated roadway capacities based on directional lane counts. The original baseline assumes 800 vehicles per hour per directional lane. These estimates are planning assumptions rather than measured traffic capacities.
+
+The baseline model produced a maximum flow of 1,600 vehicles per hour. Minimum-cut analysis identified a directed segment of Palisades Drive as a limiting connection. A second consecutive segment was also fully utilized, with both segments carrying 1,600 modeled vehicles per hour.
+
+To evaluate the influence of roadway-capacity assumptions, we performed a sensitivity experiment in which both Palisades Drive segments were adjusted simultaneously. We tested hypothetical capacities of 600, 800, 1,000, and 1,200 vehicles per hour per directional lane. The resulting maximum flows were 1,200, 1,600, 2,000, and 2,400 vehicles per hour, respectively.
+
+These results demonstrate that the modeled evacuation throughput depends strongly on the capacity assumptions assigned to the selected exit corridor. They also help explain why independently widening individual roads in E3 did not improve maximum flow: increasing one limiting segment may leave another consecutive segment unchanged.
+
+We additionally implemented an exploratory signalized-intersection scenario using node splitting and assumed capacity constraints. The scenario retained a maximum flow of 1,600 vehicles per hour, with the same Palisades Drive segment forming a minimum cut. This indicates that the provisional signal constraints did not reduce maximum throughput below the baseline in the tested network.
+
+The capacity methodology was informed by Federal Highway Administration guidance on planning-level roadway capacity and signalized-intersection operations. However, the alternative per-lane capacities and signal assumptions are illustrative, not values directly calibrated from the Highway Capacity Manual. The OpenStreetMap dataset lacks complete directional lane information, signal timing, intersection lane groups, and observed traffic volumes.
+
+Consequently, these results should be interpreted as sensitivity analyses of an idealized network with one provisional evacuation exit, not as validated real-world evacuation forecasts.

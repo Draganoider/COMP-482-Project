@@ -321,3 +321,28 @@ The alternative scenario increased the capacities of 408 physical directed road 
 **What it shows:** The modeled evacuation throughput is sensitive to the road-capacity assumptions. Increasing capacities on multiple roads does not produce an equivalent increase in overall maximum flow because network bottlenecks continue to restrict throughput.
 
 **Caveats:** The road-type multipliers are illustrative sensitivity assumptions, not Highway Capacity Manual–calibrated values. The selected exit remains provisional, and the model does not capture real evacuation demand, intersection delays, queues, or changing wildfire conditions. These results should not be interpreted as validated evacuation capacity.
+
+### Exit-Corridor Capacity Sensitivity Analysis (2026-12-01)
+
+**Purpose:** Evaluate how alternative road-capacity assumptions affect the maximum evacuation flow through the selected Palisades Drive exit corridor.
+
+**Method:** The experiment identified two consecutive directed road edges on Palisades Drive, both with a baseline modeled capacity of 1,600 vehicles/hour. Each edge was assigned an alternative capacity based on two estimated directional lanes and hypothetical per-lane capacities of 600, 800, 1,000, and 1,200 vehicles/hour. Both edges were modified together while all other road capacities remained unchanged.
+
+**Command:**
+
+`python experiments/exit_corridor_sensitivity.py`
+
+**Results:**
+
+| Assumed capacity per lane | Corridor edge capacity | Maximum flow |
+|---|---|---|
+| 600 vehicles/hour | 1,200 vehicles/hour | 1,200 vehicles/hour |
+| 800 vehicles/hour | 1,600 vehicles/hour | 1,600 vehicles/hour |
+| 1,000 vehicles/hour | 2,000 vehicles/hour | 2,000 vehicles/hour |
+| 1,200 vehicles/hour | 2,400 vehicles/hour | 2,400 vehicles/hour |
+
+**CSV File:** `results/exit_corridor_sensitivity.csv`
+
+**Findings:** Across the four tested scenarios, maximum flow matched the assigned capacity of the two exit-corridor road edges. This demonstrates that modeled evacuation throughput is sensitive to the assumed capacities of the selected Palisades Drive corridor. It also helps explain why widening individual roads in E3 did not increase maximum flow: improving only one limiting segment may leave another bottleneck unchanged.
+
+**Limitations:** The tested capacities are hypothetical sensitivity values, not observed traffic measurements or Highway Capacity Manual–calibrated estimates. The network uses one provisional evacuation exit and assumes idealized source connections. Traffic demand, signal timing, intersection operations, queues, travel times, and wildfire progression are not modeled in this corridor sensitivity experiment. The results should not be interpreted as validated real-world evacuation capacity.

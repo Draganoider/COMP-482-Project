@@ -199,3 +199,138 @@ def test_builder_road_type_scenario(monkeypatch):
 
     assert edmonds_karp(baseline, source, sink).value == 800
     assert edmonds_karp(scenario, source, sink).value == 1200
+
+def test_intersection_node_mapping():
+    signals = {123, 456}
+
+    # Signalized nodes receive separate entry and exit identifiers.
+    assert evacuation_network.intersection_node(
+        123, signals, "in"
+    ) == (123, "in")
+
+    assert evacuation_network.intersection_node(
+        123, signals, "out"
+    ) == (123, "out")
+
+    # Ordinary intersections keep their original identifiers.
+    assert evacuation_network.intersection_node(
+        789, signals, "in"
+    ) == 789
+
+    assert evacuation_network.intersection_node(
+        789, signals, "out"
+    ) == 789
+
+    # Invalid sides are rejected for signalized nodes.
+    with pytest.raises(ValueError, match="Unknown intersection side"):
+        evacuation_network.intersection_node(
+            123, signals, "invalid"
+        )
+
+def test_hcm_signalized_intersection_limits_flow(monkeypatch):
+    graph = nx.MultiDiGraph()
+
+    graph.add_node(2, highway="traffic_signals")
+
+    graph.add_edge(1, 2, highway="residential", capacity=100)
+    graph.add_edge(4, 2, highway="residential", capacity=100)
+    graph.add_edge(2, 3, highway="primary", capacity=300)
+
+    monkeypatch.setattr(
+        evacuation_network.ox,
+        "load_graphml",
+        lambda path: graph,
+    )
+    monkeypatch.setattr(
+        evacuation_network,
+        "CANDIDATE_EXITS",
+        (3,),
+    )
+
+    baseline, source, sink = (
+        evacuation_network.build_evacuation_network("baseline")
+    )
+
+    assert edmonds_karp(baseline, source, sink).value == 300
+
+
+def test_hcm_scenario_limits_signalized_intersection(monkeypatch):
+    graph = nx.MultiDiGraph()
+
+    graph.add_node(2, highway="traffic_signals")
+
+    graph.add_edge(1, 2, highway="residential", capacity=1000)
+    graph.add_edge(4, 2, highway="residential", capacity=1000)
+    graph.add_edge(2, 3, highway="primary", capacity=3000)
+
+    monkeypatch.setattr(
+        evacuation_network.ox,
+        "load_graphml",
+        lambda path: graph,
+    )
+    monkeypatch.setattr(
+        evacuation_network,
+        "CANDIDATE_EXITS",
+        (3,),
+    )
+
+    baseline, source, sink = (
+        evacuation_network.build_evacuation_network("baseline")
+    )
+
+    assert edmonds_karp(baseline, source, sink).value == 3000
+
+    hcm_network, source, sink = (
+        evacuation_network.build_evacuation_network("hcm_informed")
+    )
+
+    assert edmonds_karp(hcm_network, source, sink).value == 950
+
+def test_add_scenario_road():
+    network = FlowNetwork()
+    signals = {200}
+
+    # Road entering a signalized intersection.
+    incoming = evacuation_network.add_scenario_road(
+        network, 100, 200, 500, signals
+    )
+
+    # Road leaving a signalized intersection.
+    outgoing = evacuation_network.add_scenario_road(
+        network, 200, 300, 600, signals
+    )
+
+    assert network.tail(incoming) == 100
+    assert network.head(incoming) == (200, "in")
+    assert network.capacity(incoming) == 500
+
+    assert network.tail(outgoing) == (200, "out")
+    assert network.head(outgoing) == 300
+    assert network.capacity(outgoing) == 600
+
+def test_add_signal_constraints():
+    network = FlowNetwork()
+
+    edges = evacuation_network.add_signal_constraints(
+        network,
+        {
+            200: 950,
+            300: 1900,
+        },
+    )
+
+    assert len(edges) == 2
+
+    assert network.tail(edges[0]) == (200, "in")
+    assert network.head(edges[0]) == (200, "out")
+    assert network.capacity(edges[0]) == 950
+
+    assert network.tail(edges[1]) == (300, "in")
+    assert network.head(edges[1]) == (300, "out")
+    assert network.capacity(edges[1]) == 1900
+
+    with pytest.raises(ValueError, match="Signal capacity"):
+        evacuation_network.add_signal_constraints(
+            network,
+            {400: -1},
+        )

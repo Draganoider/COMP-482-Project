@@ -33,3 +33,49 @@ def assign_capacity(data):
         directional_lanes = max(1, total_lanes // 2)
 
     return estimate_capacity(directional_lanes)
+
+def estimate_signalized_capacity(
+    lanes_per_direction,
+    saturation_flow_per_lane=1900,
+    green_ratio=0.5,
+    adjustment_factor=1.0,
+):
+    """Estimate signalized approach capacity using assumed traffic conditions."""
+    if lanes_per_direction < 1:
+        raise ValueError("Lane count must be positive")
+
+    if saturation_flow_per_lane <= 0:
+        raise ValueError("Saturation flow must be positive")
+
+    if not 0 < green_ratio <= 1:
+        raise ValueError("Green ratio must be between 0 and 1")
+
+    if not 0 < adjustment_factor <= 1:
+        raise ValueError("Adjustment factor must be between 0 and 1")
+
+    capacity = (
+        lanes_per_direction
+        * saturation_flow_per_lane
+        * green_ratio
+        * adjustment_factor
+    )
+
+    return round(capacity)
+
+def conservative_lane_count(lanes):
+
+    if isinstance(lanes, int) and not isinstance(lanes, bool):
+        return lanes if lanes > 0 else None
+
+    if isinstance(lanes, str):
+        return int(lanes) if lanes.isdigit() and int(lanes) > 0 else None
+
+    if isinstance(lanes, list):
+        values = [
+            int(value)
+            for value in lanes
+            if str(value).isdigit() and int(value) > 0
+        ]
+        return min(values) if values else None
+
+    return None

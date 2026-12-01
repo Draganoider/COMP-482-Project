@@ -3,6 +3,7 @@ from pathlib import Path
 
 import networkx as nx
 import osmnx as ox
+from road_capacity import estimate_signalized_capacity
 
 from evac.network import FlowNetwork
 
@@ -13,12 +14,62 @@ ROAD_DATA = (
 )
 CANDIDATE_EXITS = (14109380556,)
 
+def find_signalized_nodes(graph):
+    """Return nodes identified as traffic signals in OSM data."""
+    return {
+        node
+        for node, data in graph.nodes(data=True)
+        if data.get("highway") == "traffic_signals"
+    }
+
+def intersection_node(node, signal_nodes, side):
+    """Map a signalized intersection to its entry or exit node."""
+    if node not in signal_nodes:
+        return node
+
+    if side not in ("in", "out"):
+        raise ValueError(f"Unknown intersection side: {side}")
+
+    return (node, side)
+
+def add_scenario_road(network, u, v, capacity, signal_nodes):
+    """Connect a directed road using split signalized intersections."""
+    start = intersection_node(u, signal_nodes, "out")
+    end = intersection_node(v, signal_nodes, "in")
+
+    return network.add_edge(start, end, capacity)
+
+def add_signal_constraints(network, signal_capacities):
+    """Add assumed capacity limits for signalized intersections."""
+    constraint_edges = []
+
+    for node, capacity in signal_capacities.items():
+        if capacity < 0:
+            raise ValueError("Signal capacity cannot be negative")
+
+        entry = (node, "in")
+        exit_node = (node, "out")
+
+        edge = network.add_edge(entry, exit_node, capacity)
+        constraint_edges.append(edge)
+
+    return constraint_edges
 
 def build_evacuation_network(capacity_scenario="baseline"):
     """Build an evacuation network from residential origins to candidate exits."""
     graph = ox.load_graphml(ROAD_DATA)
-    if capacity_scenario not in ("baseline", "road_type"):
+    if capacity_scenario not in (
+        "baseline",
+        "road_type",
+        "hcm_informed",
+    ):
         raise ValueError(f"Unknown capacity scenario: {capacity_scenario}")
+
+    signal_nodes = (
+        find_signalized_nodes(graph)
+        if capacity_scenario == "hcm_informed"
+        else set()
+    )
 
     road_network = FlowNetwork()
 
@@ -50,7 +101,13 @@ def build_evacuation_network(capacity_scenario="baseline"):
 
             capacity = round(capacity * factors.get(road_type, 1.0))
 
-        road_network.add_edge(u, v, capacity)
+        add_scenario_road(
+            road_network,
+            u,
+            v,
+            capacity,
+            signal_nodes,
+        )
 
         road_type = data.get("highway", "")
         if isinstance(road_type, list):
@@ -60,6 +117,21 @@ def build_evacuation_network(capacity_scenario="baseline"):
 
         if is_residential:
             residential_nodes.update((u, v))
+
+    if capacity_scenario == "hcm_informed":
+        signal_capacities = {
+            node: estimate_signalized_capacity(
+            lanes_per_direction=1,
+            saturation_flow_per_lane=1900,
+            green_ratio=0.5,
+        )
+    for node in signal_nodes
+}
+
+        add_signal_constraints(
+            road_network,
+            signal_capacities,
+        )
 
     exits = [node for node in CANDIDATE_EXITS if node in graph]
 
@@ -77,6 +149,12 @@ def build_evacuation_network(capacity_scenario="baseline"):
 
     if not starting_nodes:
         raise ValueError("No residential starting nodes can reach a candidate exit")
+
+    if capacity_scenario == "hcm_informed":
+        starting_nodes = [
+            intersection_node(node, signal_nodes, "in")
+            for node in starting_nodes
+        ]
 
     network = road_network.with_super_terminals(
         sources=starting_nodes,
