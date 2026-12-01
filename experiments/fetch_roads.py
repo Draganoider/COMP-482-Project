@@ -1,9 +1,11 @@
 import os
+import time
 from collections import Counter
 from pathlib import Path
 
 import networkx as nx
 import osmnx as ox
+from requests.exceptions import ConnectionError, Timeout
 
 try:
     from experiments.road_capacity import assign_capacity
@@ -24,13 +26,40 @@ ox.settings.overpass_url = os.environ.get(
     "https://overpass-api.de/api",
 )
 
+ox.settings.requests_timeout = int(
+    os.environ.get("OVERPASS_TIMEOUT", "180")
+)
+
+if ox.settings.requests_timeout <= 0:
+    raise ValueError("OVERPASS_TIMEOUT must be a positive integer")
+
 def download_roads(center, distance=3000):
-    """Download the drivable road network around a center point."""
-    return ox.graph_from_point(
-        center,
-        dist=distance,
-        network_type="drive",
-    )
+    """Download roads with limited retries for connection failures."""
+    max_attempts = 3
+
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return ox.graph_from_point(
+                center,
+                dist=distance,
+                network_type="drive",
+            )
+        except (ConnectionError, Timeout) as exc:
+            if attempt == max_attempts:
+                raise RuntimeError(
+                    f"Overpass download failed after {max_attempts} attempts "
+                    f"using {ox.settings.overpass_url}. "
+                    "Existing E1-E3 experiments can use "
+                    "data/palisades_roads_snapshot.graphml offline."
+                ) from exc
+
+            delay = 10 * (2 ** (attempt - 1))
+            print(
+                f"Download attempt {attempt}/{max_attempts} failed: {exc}. "
+                f"Retrying in {delay} seconds."
+            )
+            time.sleep(delay)
+
 def assign_network_capacities(graph):
     """Assign and validate estimated capacities for every road edge."""
     for _u, _v, _key, data in graph.edges(keys=True, data=True):

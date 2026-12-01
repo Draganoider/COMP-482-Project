@@ -51,3 +51,32 @@ download pipeline.
 The existing Overpass implementation is retained. Live Overpass
 retrieval remains unverified, while the committed snapshot allows
 the existing experiments to run independently of external services.
+
+
+## Overpass configuration and failure handling
+
+The road download script supports two environment variables:
+
+- `OVERPASS_URL`: Overpass API endpoint.
+  Default: `https://overpass-api.de/api`.
+- `OVERPASS_TIMEOUT`: Positive integer request timeout in seconds.
+  Default: 180 seconds.
+
+Example with a custom timeout:
+
+    OVERPASS_TIMEOUT=120 python experiments/fetch_roads.py
+
+For connection errors and request timeouts, the downloader makes
+up to three attempts with exponential backoff of 10 and 20 seconds.
+
+If all three attempts fail, the downloader raises an error explaining
+that E1-E3 can still run using the committed road-network snapshot.
+
+OSMnx's internal HTTP 429 and 504 retry behavior remains unchanged.
+The three-attempt limit is not a strict overall execution-time limit.
+
+Automated tests in `tests/test_fetch_roads.py` verify successful
+downloads, recovery from simulated connection failures, retry limits,
+and offline snapshot guidance without contacting Overpass.
+
+These tests verify failure handling, not live server availability.
