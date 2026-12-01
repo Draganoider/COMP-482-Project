@@ -79,3 +79,56 @@ def conservative_lane_count(lanes):
         return min(values) if values else None
 
     return None
+
+
+def directional_lane_estimate(data):
+    """Return estimated directional lanes and the data-quality category."""
+    raw_lanes = data.get("lanes")
+    oneway = data.get("oneway", False)
+
+    if raw_lanes is None:
+        total_lanes = 1 if oneway else 2
+        quality = "assumed"
+
+    else:
+        total_lanes = conservative_lane_count(raw_lanes)
+
+        if total_lanes is None:
+            total_lanes = 1 if oneway else 2
+            quality = "assumed"
+        elif isinstance(raw_lanes, list):
+            quality = "multiple_values"
+        else:
+            quality = "reported"
+
+    if oneway:
+        directional_lanes = total_lanes
+    else:
+        directional_lanes = max(1, total_lanes // 2)
+
+    return directional_lanes, quality
+
+
+def signalized_approach_estimate(
+    road_data,
+    green_ratio=0.5,
+    saturation_flow_per_lane=1900,
+):
+    """Estimate signalized approach capacity with assumption metadata."""
+    directional_lanes, lane_quality = directional_lane_estimate(road_data)
+
+    capacity = estimate_signalized_capacity(
+        lanes_per_direction=directional_lanes,
+        saturation_flow_per_lane=saturation_flow_per_lane,
+        green_ratio=green_ratio,
+    )
+
+    return {
+        "capacity": capacity,
+        "directional_lanes": directional_lanes,
+        "lane_quality": lane_quality,
+        "green_ratio": green_ratio,
+        "saturation_flow_per_lane": saturation_flow_per_lane,
+        "method": "fhwa_simplified_signalized_approach",
+        "calibration": "assumed_operating_conditions",
+    }

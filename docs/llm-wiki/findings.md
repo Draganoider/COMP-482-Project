@@ -346,3 +346,48 @@ The alternative scenario increased the capacities of 408 physical directed road 
 **Findings:** Across the four tested scenarios, maximum flow matched the assigned capacity of the two exit-corridor road edges. This demonstrates that modeled evacuation throughput is sensitive to the assumed capacities of the selected Palisades Drive corridor. It also helps explain why widening individual roads in E3 did not increase maximum flow: improving only one limiting segment may leave another bottleneck unchanged.
 
 **Limitations:** The tested capacities are hypothetical sensitivity values, not observed traffic measurements or Highway Capacity Manual–calibrated estimates. The network uses one provisional evacuation exit and assumes idealized source connections. Traffic demand, signal timing, intersection operations, queues, travel times, and wildfire progression are not modeled in this corridor sensitivity experiment. The results should not be interpreted as validated real-world evacuation capacity.
+
+### Roadway Capacity Methodology and Data Limitations
+
+The baseline model assumes 800 vehicles/hour per directional
+lane. This is a provisional modeling assumption, not a
+field-calibrated Highway Capacity Manual (HCM) estimate.
+
+A lane-data audit of 2,303 directed road edges found:
+- 1,124 edges with a single reported lane count
+- 74 edges with multiple lane-count values
+- 1,105 edges with missing lane counts
+
+An intersection-control audit identified 27 tagged traffic-signal
+nodes and 60 tagged stop-sign nodes. Traffic-control information
+was unreported for 715 of the 874 network nodes.
+
+The two limiting Palisades Drive edges have reported total lane
+counts of 2 (one-way) and 4 (two-way). The model assigns two
+directional lanes to each edge, assuming an even lane split
+for the two-way segment. Neither edge reports speed limits,
+road width, turn-lane details, or traffic-control information
+at its endpoints.
+
+FHWA's simplified capacity methodology considers facility
+type, lane configuration, traffic controls, and operating
+conditions. The available OpenStreetMap snapshot does not
+contain sufficient information to produce a calibrated
+HCM capacity estimate for the Palisades Drive bottleneck.
+
+A separate HCM-informed scenario represents tagged traffic
+signals using assumed saturation flow and effective green-time
+ratios. Its intersection constraints are illustrative and do
+not represent calibrated lane-group or turning-movement
+capacities.
+
+The exit-corridor experiment above evaluates sensitivity
+to different hypothetical capacity assumptions. These results
+are useful for comparing network behavior but should not be
+interpreted as validated real-world evacuation throughput.
+
+References:
+- FHWA Simplified Highway Capacity Calculation Method:
+  https://www.fhwa.dot.gov/policyinformation/pubs/pl18003/chap02.cfm
+- FHWA Traffic Signal Timing Manual, Chapter 3:
+  https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter3.htm

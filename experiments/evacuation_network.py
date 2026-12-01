@@ -3,9 +3,9 @@ from pathlib import Path
 
 import networkx as nx
 import osmnx as ox
-from road_capacity import estimate_signalized_capacity
 
 from evac.network import FlowNetwork
+from experiments.road_capacity import estimate_signalized_capacity
 
 ROAD_DATA = (
     Path(__file__).resolve().parents[1]

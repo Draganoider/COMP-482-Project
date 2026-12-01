@@ -8,8 +8,10 @@ from evac.network import FlowNetwork
 from experiments.road_capacity import (
     assign_capacity,
     conservative_lane_count,
+    directional_lane_estimate,
     estimate_capacity,
     estimate_signalized_capacity,
+    signalized_approach_estimate,
 )
 
 
@@ -105,3 +107,49 @@ def test_signalized_intersection_capacity_limit():
     result = edmonds_karp(network, "s", "t")
 
     assert result.value == 120
+
+
+@pytest.mark.parametrize(
+    ("road_data", "expected"),
+    [
+        ({"lanes": "4", "oneway": False}, (2, "reported")),
+        ({"lanes": "2", "oneway": True}, (2, "reported")),
+        ({"lanes": ["6", "5", "4"], "oneway": False}, (2, "multiple_values")),
+        ({"lanes": ["2", "3"], "oneway": False}, (1, "multiple_values")),
+        ({"oneway": False}, (1, "assumed")),
+        ({"oneway": True}, (1, "assumed")),
+        ({"lanes": "unknown", "oneway": False}, (1, "assumed")),
+    ],
+)
+def test_directional_lane_estimate(road_data, expected):
+    assert directional_lane_estimate(road_data) == expected
+
+
+@pytest.mark.parametrize(
+    ("road_data", "expected_capacity", "expected_quality"),
+    [
+        ({"lanes": "4", "oneway": False}, 1900, "reported"),
+        ({"lanes": "2", "oneway": True}, 1900, "reported"),
+        ({"oneway": False}, 950, "assumed"),
+        ({"lanes": ["2", "3"], "oneway": False}, 950, "multiple_values"),
+    ],
+)
+def test_signalized_approach_estimate(
+    road_data, expected_capacity, expected_quality
+):
+    result = signalized_approach_estimate(road_data)
+
+    assert result["capacity"] == expected_capacity
+    assert result["lane_quality"] == expected_quality
+    assert result["method"] == "fhwa_simplified_signalized_approach"
+    assert result["calibration"] == "assumed_operating_conditions"
+
+
+def test_signalized_approach_green_ratio():
+    result = signalized_approach_estimate(
+        {"lanes": "2", "oneway": True},
+        green_ratio=0.4,
+    )
+
+    assert result["capacity"] == 1520
+    assert result["green_ratio"] == 0.4
