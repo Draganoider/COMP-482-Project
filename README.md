@@ -49,6 +49,7 @@ Every experiment runs with one command and writes its tables and plots to `resul
 
 | Experiment | What it shows | Command | Writes |
 |---|---|---|---|
+| Road Data Download | Downloads OpenStreetMap data for regenerating the network; E1–E3 use the committed snapshot | `python experiments/fetch_roads.py` | `data/raw/palisades_roads.graphml` |
 | E1: Maximum Flow | Compares Ford-Fulkerson and Edmonds-Karp | `python experiments/e1_max_flow.py` | `results/e1/` |
 | E2: Road Closures | Finds roads that cause the biggest loss in maximum flow when closed | `python experiments/e2_road_closures.py` | `results/e2/` |
 | E3: Road Widening | Compares widening individual roads with minimum-cut predictions | `python experiments/e3_best_road_to_widen.py` | `results/e3/` |
