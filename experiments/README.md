@@ -74,7 +74,7 @@ This test confirms that both implementations agree on the selected sample networ
 
 To reproduce the validation, run:
 ```bash
-python experiments/Validate_sample.py
+python experiments/validate_sample.py
 ```
 
 ### Road Capacity Assumptions

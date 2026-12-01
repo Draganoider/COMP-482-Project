@@ -70,8 +70,8 @@ result = edmonds_karp(team_network, source, sink)
 print("\nTEAM VS NETWORKX COMPARISON")
 print("NetworkX max flow:", flow_value)
 print("Team max flow:", result.value)
-print("Augmenting paths:", result.paths)
-print("Edges scanned:", result.scanned)
+print("Augmenting paths:", result.augmenting_paths)
+print("Edges scanned:", result.edges_scanned)
 
 assert result.value == flow_value, "Maximum-flow results do not match!"
 
