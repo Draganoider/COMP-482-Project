@@ -18,6 +18,7 @@
 # results/ IS committed: the report's tables and plots are evidence.
 data/raw/
 results/tmp/
+/cache/
 
 # --- Python ------------------------------------------------------------------
 __pycache__/
