@@ -5,7 +5,13 @@ import networkx as nx
 import osmnx as ox
 
 from evac.network import FlowNetwork
-from experiments.road_capacity import estimate_signalized_capacity
+
+try:
+    from experiments.road_capacity import estimate_signalized_capacity
+except ModuleNotFoundError as exc:
+    if exc.name != "experiments":
+        raise
+    from road_capacity import estimate_signalized_capacity
 
 ROAD_DATA = (
     Path(__file__).resolve().parents[1]
