@@ -44,8 +44,8 @@ evaluation plan. Whoever answers one moves it into a dated entry under Results.
 ```
 
 ---
-
 ## Results
+
 ### Pacific Palisades Road Network (2026-11-21)
 
 **Hypothesis:** We wanted to see if we could download real road data from Pacific Palisades and use it for our wildfire evacuation project.
@@ -56,10 +56,10 @@ evaluation plan. Whoever answers one moves it into a dated entry under Results.
 python experiments/fetch_roads.py
 python experiments/convert_roads.py
 python experiments/create_sample.py
-python experiments/Validate_sample.py
+python -m pytest tests/test_evacuation_network.py::test_palisades_sample_matches_networkx -q
 ```
 
-**Commit:** Not committed yet.
+**Commit:** `6d1c465` (original road network and capacity validation). The reproducible road-network snapshot was added in `a143941`.
 
 **Machine:** Mac, Python 3.11.
 
