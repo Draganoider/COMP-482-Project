@@ -16,22 +16,28 @@ The table shows the median of the nine configuration-level median execution time
 
 | Network | Ford-Fulkerson (ms) | Edmonds-Karp (ms) |
 |---|---:|---:|
-| 30 nodes | 0.0522 | 0.0543 |
-| 100 nodes | 0.2084 | 0.2593 |
-| 300 nodes | 2.4509 | 1.1301 |
-| 1,000 nodes | 24.3949 | 4.4329 |
-| 2,000 nodes | 46.8295 | 9.0220 |
-| 3,000 nodes | 89.4321 | 17.5339 |
+| 30 nodes | 0.0514 | 0.0548 |
+| 100 nodes | 0.2151 | 0.2623 |
+| 300 nodes | 2.3536 | 1.0595 |
+| 1,000 nodes | 21.9560 | 3.9637 |
+| 2,000 nodes | 48.5850 | 8.6874 |
+| 3,000 nodes | 91.3830 | 17.6776 |
 
 Both algorithms returned identical maximum-flow values for each configuration. Edmonds-Karp was faster in 40 of the 54 configurations, with a stronger advantage on larger networks.
 
-We also recorded normalized edge scans, calculated by dividing edges scanned by the number of network edges. At 3,000 nodes, Ford-Fulkerson had a median of 94.44 normalized edge scans, compared with 19.19 for Edmonds-Karp. This represents approximately 4.9 times fewer normalized edge scans for Edmonds-Karp. At this network size, Edmonds-Karp was also approximately 5.1 times faster based on the median execution times.
+We also recorded normalized edge scans, calculated by dividing edges scanned by the number of network edges. At 3,000 nodes, Ford-Fulkerson had a median of 94.44 normalized edge scans, compared with 19.19 for Edmonds-Karp. This represents approximately 4.9 times fewer normalized edge scans for Edmonds-Karp. At this network size, Edmonds-Karp was also approximately 5.2 times faster based on the median execution times.
 
-On the Pacific Palisades evacuation network, both algorithms calculated a maximum flow of 1,600 cars/hour. Ford-Fulkerson had a median execution time of 1.0755 ms, while Edmonds-Karp had a median of 1.4536 ms.
+On the Pacific Palisades evacuation network, both algorithms calculated a maximum flow of 1,600 cars/hour. Ford-Fulkerson had a median execution time of 1.0188 ms, while Edmonds-Karp had a median of 1.4002 ms.
 
 These results partly support H1. Edmonds-Karp generally performed better on larger synthetic networks, but Ford-Fulkerson remained competitive on smaller networks and was slightly faster in the Pacific Palisades experiment. The results demonstrate empirical performance differences rather than proving theoretical complexity bounds.
 
-**Figure 1:** `results/e1/e1_max_flow.png`
+We also compared measured edge scans against theoretical complexity bounds using a second log-log graph. For Ford-Fulkerson, we divided edge scans by `E × max_flow`, based on its O(E|f*|) upper bound for integer capacities. For Edmonds-Karp, we divided edge scans by `V × E²`, based on its O(VE²) upper bound.
+
+Ford-Fulkerson's normalized ratio generally increased with network size, while Edmonds-Karp's ratio decreased. These measurements provide an empirical comparison with theoretical upper-bound expressions, not proof of worst-case complexity. Because the denominators differ, the ratios should not be compared directly to determine which algorithm performs fewer operations.
+
+**Figure 1:** `results/e1/e1_max_flow.png` — Execution-time comparison.
+
+**Figure 2:** `results/e1/e1_operations.png` — Edge scans normalized against theoretical complexity bounds.
 
 ## E2: Road Closure Analysis
 
@@ -50,7 +56,7 @@ Closing either road individually reduced the modeled maximum flow from 1,600 car
 
 These results partly support H2. Road 4284 was part of the original minimum cut, but road 4154 was not part of that particular minimum cut and still caused the same capacity loss. This shows that examining only one original minimum cut is not enough to identify every road whose closure could reduce evacuation throughput.
 
-**Figure 2:** `results/e2/e2_top_closures.png`
+**Figure 3:** `results/e2/e2_top_closures.png`
 
 ## E3: Road Widening Analysis
 
@@ -72,7 +78,7 @@ In the equal-bottleneck network, widening one road did not improve maximum flow 
 
 These results support H3 by demonstrating that widening a road in the original minimum cut does not guarantee an increase in overall network throughput. Other bottlenecks can continue to limit flow even after one road's capacity is increased.
 
-**Figure 3:** `results/e3/e3_widening_comparison.png`
+**Figure 4:** `results/e3/e3_widening_comparison.png`
 
 ## Strengths and Limitations
 

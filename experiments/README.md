@@ -147,7 +147,7 @@ To run the experiment from the repository root:
 python experiments/e1_max_flow.py
 ```
 
-This command runs both algorithms, saves the CSV results, and creates the performance graph.
+This command runs both algorithms, saves the CSV results, and generates two graphs: one comparing execution times and another comparing edge scans normalized against theoretical complexity bounds.
 
 The files are saved in `results/e1/`:
 
@@ -156,12 +156,15 @@ The files are saved in `results/e1/`:
 - `e1_palisades.csv` — Pacific Palisades median results.
 - `e1_palisades_runs.csv` — Individual road-network measurements.
 - `e1_max_flow.png` — Log-log performance graph.
+- `e1_operations.png` — Log-log graph of edge scans normalized against theoretical complexity expressions.
+
+The operations graph compares measured edge scans against theoretical complexity expressions. For Ford-Fulkerson, scans are divided by `E × max_flow`, corresponding to its integer-capacity upper bound of O(E|f*|). For Edmonds-Karp, scans are divided by `V × E²`, corresponding to its O(VE²) upper bound. Here, V is the number of nodes and E is the number of edges. These ratios are comparisons against asymptotic bounds, not proofs of worst-case complexity. Because the algorithms use different denominators, their normalized values should not be directly compared to determine which algorithm performs fewer operations.
 
 The synthetic experiments use six network sizes (30, 100, 300, 1,000, 2,000, and 3,000 nodes), three random seeds (42, 43, and 44), and three maximum-capacity settings (10, 100, and 1,000). An additional source-to-sink path is included to guarantee connectivity, with each added edge assigned the selected maximum capacity. Each algorithm is executed five times per configuration, producing 54 configurations and 540 individual algorithm executions. The experiments also record augmenting paths, edge scans, and normalized edge scans.
 
 The Pacific Palisades experiment uses the fixed road-network snapshot at `data/palisades_roads_snapshot.graphml`, derived from the OpenStreetMap dataset in Issue #10.
 
-In the expanded synthetic experiments, Edmonds-Karp was faster in 40 of the 54 configurations. Its advantage was more noticeable on larger networks: at 3,000 nodes, the median execution times across configurations were 89.4321 ms for Ford-Fulkerson and 17.5339 ms for Edmonds-Karp, approximately a 5.1-fold difference. On the augmented Pacific Palisades evacuation network, both algorithms returned a maximum flow of 1,600 cars/hour. Ford-Fulkerson had a median execution time of 1.0755 ms, compared with 1.4536 ms for Edmonds-Karp. The augmented network contains 876 nodes and 3,115 edges, including artificial super-source and super-sink connections.
+In the expanded synthetic experiments, Edmonds-Karp was faster in 40 of the 54 configurations. Its advantage was more noticeable on larger networks: at 3,000 nodes, the median execution times across configurations were 91.3830 ms for Ford-Fulkerson and 17.6776 ms for Edmonds-Karp, approximately a 5.2-fold difference. On the augmented Pacific Palisades evacuation network, both algorithms returned a maximum flow of 1,600 cars/hour. Ford-Fulkerson had a median execution time of 1.0188 ms, compared with 1.4002 ms for Edmonds-Karp. The augmented network contains 876 nodes and 3,115 edges, including artificial super-source and super-sink connections.
 
 ## E2: Road Closure Analysis
 

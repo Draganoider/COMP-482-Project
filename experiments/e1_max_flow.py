@@ -240,12 +240,18 @@ def run_palisades_experiment():
 
 # Generate the graph after saving the experiment results
 
+
 def main():
     run_synthetic_experiments()
     run_palisades_experiment()
 
     subprocess.run(
         [sys.executable, "experiments/plot_e1.py"],
+        check=True
+    )
+
+    subprocess.run(
+        [sys.executable, "experiments/plot_e1_operations.py"],
         check=True
     )
 
