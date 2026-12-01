@@ -22,6 +22,12 @@ outline's bar; each later layer starts only when the one before it works and is 
 | **2. Our extension** | A fire that closes roads as it spreads (Dijkstra over map cells, with wind). Max flow on a time-expanded network: how many cars reach a shelter before their roads close. Compared with everyone driving their shortest route to the nearest shelter (Dijkstra on the roads) | Dijkstra, max flow, graph modelling | Not started |
 | **3. Presentation** | A map app: start a fire, watch every car (flow decomposition), see the bottlenecks. It only displays what the Python code computes. Built last, cut first if time runs short | Flow decomposition | Not started |
 
+**Current Layer 1 implementation (2026-11-30):** E1–E3 use a shared Pacific Palisades evacuation network with 811 reachable residential starting nodes connected to an artificial super-source and one provisional candidate exit on Palisades Drive connected to a super-sink. This exit has not been verified as an officially designated safe evacuation destination. The baseline maximum flow is 1,600 cars/hour under estimated road-capacity assumptions.
+
+An additional road-capacity sensitivity analysis applies illustrative road-type multipliers without changing the original dataset. The modeled maximum flow increases from 1,600 to 2,000 cars/hour (25%). These alternative capacities are not Highway Capacity Manual–calibrated.
+
+The original shelter-based objective remains part of the project scope, but verified shelters, multiple safe exits, actual evacuation demand, and dynamic traffic conditions are not implemented in the current experiments.
+
 The experiments that check the analysis, by layer. Their hypotheses are tracked in
 [findings.md](llm-wiki/findings.md#hypotheses-to-test).
 

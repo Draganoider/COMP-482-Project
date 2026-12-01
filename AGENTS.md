@@ -76,16 +76,13 @@ it. A measurement goes in [findings.md](docs/llm-wiki/findings.md) instead.
 
 ## Current state
 
-
-## Current state
-
 **30 November 2026: Phase 2 (proposal) is submitted; Phase 3 (final report) is in progress.** The submitted proposal defines our Wildfire Evacuation Planner project in Python. Layer 1 includes maximum-flow algorithms, minimum-cut analysis, road-closure experiments, and road-widening experiments. The fire-spread extension and map application remain stretch goals.
 
 Layer 1 algorithms are implemented in `src/evac/`, including Ford-Fulkerson, Edmonds-Karp, minimum cut, and road what-if functions. Their correctness is checked using automated tests, NetworkX reference calculations, and small brute-force examples.
 
 The Pacific Palisades road data pipeline and experiments E1–E3 have been implemented. The experiments use a shared residential-to-exit evacuation model with 811 reachable residential starting nodes and one provisional candidate exit. The augmented network contains 876 nodes and 3,115 edges. Its baseline maximum flow is 1,600 cars/hour under estimated road-capacity assumptions.
 
-E1 compares both maximum-flow algorithms across 45 synthetic configurations. E2 evaluates individual closures of 2,303 directed roads. E3 evaluates individual road widenings. The measurements are documented in `docs/llm-wiki/findings.md`, and the Results and Discussion draft is in `report/final/results_discussion.md`.
+E1 compares Ford-Fulkerson and Edmonds-Karp across 54 synthetic network configurations spanning six network sizes (30–3,000 nodes), three random seeds, and three capacity settings, with five repetitions per algorithm per configuration. E2 evaluates individual closures of 2,303 directed roads, and E3 evaluates individual road widenings. An additional road-capacity sensitivity experiment compares the original 1,600 cars/hour baseline against an illustrative road-type scenario producing 2,000 cars/hour. The alternative multipliers are not Highway Capacity Manual–calibrated. Measurements are documented in `docs/llm-wiki/findings.md`, and the Results and Discussion draft is in `report/final/results_discussion.md`.
 
 The updated experiments and documentation are being prepared for review in PR #42. The evacuation results are idealized model outputs, not validated real-world evacuation forecasts. See `docs/plan.md` for project status, decisions, and remaining questions.
 
