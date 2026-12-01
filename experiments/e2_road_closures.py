@@ -7,6 +7,7 @@ from evacuation_network import build_evacuation_network
 
 from evac.edmonds_karp import edmonds_karp
 from evac.min_cut import min_cut
+from evac.what_ifs import closure_losses
 
 
 # Using the same source and sink from Issue #11
@@ -43,26 +44,19 @@ def run_road_closure_experiment():
     print("Maximum flow after closure:", closed_result.value)
     print("Capacity lost:", capacity_lost)
 
-# Test every road individually
+    # Calculate individual road-closure losses using the shared helper.
+    losses = closure_losses(network, source, sink, edmonds_karp)
+
     closure_results = []
 
-    for road_id in network.roads():
-    # Make a fresh copy for each closure
-        closed_network = network.copy()
-        closed_network.reset_flow()
-        closed_network.set_capacity(road_id, 0)
-
-    # Calculate flow after closing this road
-        closed_result = edmonds_karp(closed_network, source, sink)
-
-        capacity_lost = baseline_flow - closed_result.value
-
+    for road_id, capacity_lost in losses.items():
         closure_results.append({
             "road_id": road_id,
             "capacity_lost": capacity_lost,
-            "new_max_flow": closed_result.value,
-            "in_min_cut": road_id in cut.cut_edges
+            "new_max_flow": baseline_flow - capacity_lost,
+            "in_min_cut": road_id in cut.cut_edges,
         })
+
 
 # Sort roads by largest loss first
     closure_results.sort(
