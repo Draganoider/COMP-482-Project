@@ -80,6 +80,20 @@ These results support H3 by demonstrating that widening a road in the original m
 
 **Figure 4:** `results/e3/e3_widening_comparison.png`
 
+## Road-Capacity Sensitivity Analysis
+
+We also evaluated how alternative road-capacity assumptions affect the Pacific Palisades evacuation model. The original baseline used estimated capacities of 800 cars/hour per directional lane. In a separate sensitivity scenario, we applied illustrative multipliers based on road classification, ranging from 1.00 for residential roads to 2.00 for trunk roads.
+
+| Measurement | Baseline | Road-type scenario |
+|---|---:|---:|
+| Maximum flow (cars/hour) | 1,600 | 2,000 |
+| Nodes | 876 | 876 |
+| Edges | 3,115 | 3,115 |
+
+The alternative scenario increased the capacities of 408 directed road edges, adding 190,400 cars/hour across individual edge capacities. However, maximum flow increased by only 400 cars/hour (25%). This demonstrates that modeled evacuation throughput is sensitive to road-capacity assumptions while remaining constrained by network bottlenecks.
+
+The road-type multipliers are illustrative sensitivity parameters rather than Highway Capacity Manual–calibrated capacities. The analysis does not establish actual evacuation throughput or safety.
+
 ## Strengths and Limitations
 
 One strength of our experiments is that we tested the algorithms on both synthetic networks and real geographic road-network data. Our expanded synthetic benchmarks used six network sizes spanning two orders of magnitude, three random seeds, and three capacity settings, which allowed us to compare performance under different conditions. We also tested all 2,303 physical directed roads individually for closures and widening.

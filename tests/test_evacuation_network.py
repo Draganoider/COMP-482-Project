@@ -147,3 +147,55 @@ def test_palisades_sample_matches_networkx():
     actual = edmonds_karp(team_network, source, sink)
 
     assert actual.value == expected
+
+
+def test_builder_road_type_scenario(monkeypatch):
+    graph = nx.MultiDiGraph()
+
+    graph.add_edge(
+        1, 2,
+        highway="residential",
+        capacity=800,
+    )
+    graph.add_edge(
+        2, 3,
+        highway="secondary",
+        capacity=800,
+    )
+
+    monkeypatch.setattr(
+        evacuation_network.ox,
+        "load_graphml",
+        lambda path: graph,
+    )
+    monkeypatch.setattr(
+        evacuation_network,
+        "CANDIDATE_EXITS",
+        (3,),
+    )
+
+    baseline, source, sink = (
+        evacuation_network.build_evacuation_network()
+    )
+
+    scenario, _, _ = (
+        evacuation_network.build_evacuation_network(
+            capacity_scenario="road_type"
+        )
+    )
+
+    def road_capacities(network):
+        return {
+            (network.tail(edge), network.head(edge)):
+                network.capacity(edge)
+            for edge in network.roads()
+        }
+
+    assert road_capacities(baseline)[(1, 2)] == 800
+    assert road_capacities(baseline)[(2, 3)] == 800
+
+    assert road_capacities(scenario)[(1, 2)] == 800
+    assert road_capacities(scenario)[(2, 3)] == 1200
+
+    assert edmonds_karp(baseline, source, sink).value == 800
+    assert edmonds_karp(scenario, source, sink).value == 1200

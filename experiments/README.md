@@ -214,3 +214,35 @@ The augmented Pacific Palisades evacuation network had a baseline maximum flow o
 In the synthetic tests, widening a single bottleneck improved maximum flow by 800 cars per hour. However, widening one of two equal bottlenecks did not improve it.
 
 These results show that widening a minimum-cut road does not always increase maximum flow. Other bottlenecks may still limit the network.
+
+## Road-Capacity Sensitivity Analysis
+
+We compared the original road-capacity model with an illustrative road-type capacity scenario to evaluate how capacity assumptions affect maximum evacuation flow.
+
+The baseline uses the existing estimated capacities of 800 cars/hour per directional lane. The alternative scenario applies the following multipliers to those baseline capacities:
+
+| Road classification | Capacity multiplier |
+|---|---:|
+| Residential, unclassified | 1.00 |
+| Tertiary, tertiary link | 1.25 |
+| Secondary, secondary link | 1.50 |
+| Primary | 1.75 |
+| Trunk, trunk link | 2.00 |
+
+To reproduce the experiment from the repository root:
+
+```bash
+PYTHONPATH=src:experiments python experiments/capacity_sensitivity.py
+```
+
+The script saves its results to `results/capacity_sensitivity.csv`.
+
+| Measurement | Baseline | Road-type scenario |
+|---|---:|---:|
+| Nodes | 876 | 876 |
+| Edges | 3,115 | 3,115 |
+| Maximum flow (cars/hour) | 1,600 | 2,000 |
+
+The alternative scenario increased the capacities of 408 physical directed road edges, adding 190,400 cars/hour across their individual capacity values. However, overall maximum flow increased by only 400 cars/hour (25%), illustrating how network bottlenecks constrain throughput.
+
+These multipliers are illustrative sensitivity assumptions, not Highway Capacity Manual–calibrated estimates. Neither scenario accounts for actual evacuation demand, intersection delays, traffic queues, or wildfire conditions. The original committed road-network snapshot and E1–E3 baseline experiments remain unchanged.

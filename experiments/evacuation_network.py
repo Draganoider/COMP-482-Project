@@ -14,9 +14,11 @@ ROAD_DATA = (
 CANDIDATE_EXITS = (14109380556,)
 
 
-def build_evacuation_network():
+def build_evacuation_network(capacity_scenario="baseline"):
     """Build an evacuation network from residential origins to candidate exits."""
     graph = ox.load_graphml(ROAD_DATA)
+    if capacity_scenario not in ("baseline", "road_type"):
+        raise ValueError(f"Unknown capacity scenario: {capacity_scenario}")
 
     road_network = FlowNetwork()
 
@@ -26,7 +28,29 @@ def build_evacuation_network():
     residential_nodes = set()
 
     for u, v, _key, data in graph.edges(keys=True, data=True):
-        road_network.add_edge(u, v, int(data["capacity"]))
+        capacity = int(data["capacity"])
+
+        if capacity_scenario == "road_type":
+        # Illustrative sensitivity assumptions, not HCM-calibrated values.
+            factors = {
+                "residential": 1.0,
+                "unclassified": 1.0,
+                "tertiary": 1.25,
+                "tertiary_link": 1.25,
+                "secondary": 1.5,
+                "secondary_link": 1.5,
+                "primary": 1.75,
+                "trunk": 2.0,
+                "trunk_link": 2.0,
+         }
+
+            road_type = data.get("highway", "unclassified")
+            if isinstance(road_type, list):
+                road_type = road_type[0]
+
+            capacity = round(capacity * factors.get(road_type, 1.0))
+
+        road_network.add_edge(u, v, capacity)
 
         road_type = data.get("highway", "")
         if isinstance(road_type, list):

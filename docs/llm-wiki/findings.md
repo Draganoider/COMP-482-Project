@@ -292,3 +292,32 @@ These results show that increasing the capacity of one minimum-cut road does not
 **What it shows:** The results support H3 by demonstrating that widening a road in the original minimum cut does not guarantee an increase in maximum flow. In the Pacific Palisades evacuation network, none of the 2,303 individual road widenings improved throughput. The synthetic tests show why: widening one bottleneck may have no effect when another bottleneck still limits the network. However, widening a single limiting bottleneck can improve maximum flow when no other bottleneck prevents the increase.
 
 **Caveats:** The experiment assumes that adding one directional lane increases a road's capacity by 800 cars/hour, which is an estimated value rather than a measured improvement. Only one directed road edge was widened at a time; combinations of road improvements were not evaluated. The evacuation model uses 811 reachable residential starting nodes and one provisional candidate exit, with idealized super-terminal connections. Actual traffic demand, travel times, congestion, fire progression, and physical road-widening feasibility were not modeled. Therefore, zero widening gain in this experiment does not mean that real road improvements would provide no evacuation benefit.
+
+### Road-Capacity Sensitivity Analysis (2026-11-30)
+
+**Purpose:** Evaluate whether alternative road-capacity assumptions change the modeled maximum evacuation flow.
+
+**Command:**
+```bash
+PYTHONPATH=src:experiments python experiments/capacity_sensitivity.py
+```
+
+**Inputs:** The committed Pacific Palisades road-network snapshot with 874 original nodes and 2,303 directed road edges. Both scenarios use the same augmented network of 876 nodes and 3,115 edges.
+
+**Method:** The baseline retains the original estimated road capacities of 800 cars/hour per directional lane. The alternative scenario applies illustrative multipliers based on road classification: 1.00 for residential and unclassified roads, 1.25 for tertiary roads and links, 1.50 for secondary roads and links, 1.75 for primary roads, and 2.00 for trunk roads and links.
+
+**Results:**
+
+| Measurement | Baseline | Road-type scenario |
+|---|---:|---:|
+| Maximum flow (cars/hour) | 1,600 | 2,000 |
+| Network nodes | 876 | 876 |
+| Network edges | 3,115 | 3,115 |
+
+The alternative scenario increased the capacities of 408 physical directed road edges, adding 190,400 cars/hour to the sum of individual road-edge capacities. Maximum flow increased by 400 cars/hour, or 25%.
+
+**CSV File:** `results/capacity_sensitivity.csv`
+
+**What it shows:** The modeled evacuation throughput is sensitive to the road-capacity assumptions. Increasing capacities on multiple roads does not produce an equivalent increase in overall maximum flow because network bottlenecks continue to restrict throughput.
+
+**Caveats:** The road-type multipliers are illustrative sensitivity assumptions, not Highway Capacity Manual–calibrated values. The selected exit remains provisional, and the model does not capture real evacuation demand, intersection delays, queues, or changing wildfire conditions. These results should not be interpreted as validated evacuation capacity.
