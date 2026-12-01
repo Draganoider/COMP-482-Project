@@ -4,7 +4,7 @@ The inputs: the road network, the shelters and the households. Owner: the Experi
 
 | Data | Source | How we get it | Where |
 |---|---|---|---|
-| Pacific Palisades road network, with lanes and road types | OpenStreetMap, through OSMnx | A download script, added with the data issue | `data/raw/` (gitignored), with a small processed copy committed if it's under 2 MB |
+| Pacific Palisades road network, with lanes and road types | OpenStreetMap, through OSMnx | `experiments/fetch_roads.py` downloads and processes the road data | `data/raw/palisades_roads.graphml` (gitignored); reproducible snapshot at `data/palisades_roads_snapshot.graphml` |
 | Road capacity per lane | Highway Capacity Manual figures, to confirm | Written down with its source | `docs/references.md` |
 | Shelters | To decide: real shelter sites or the network's exits | | |
 | Households per area | US Census blocks | | |

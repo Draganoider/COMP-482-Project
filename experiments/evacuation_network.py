@@ -6,7 +6,11 @@ import osmnx as ox
 
 from evac.network import FlowNetwork
 
-ROAD_DATA = Path("data/raw/palisades_roads.graphml")
+ROAD_DATA = (
+    Path(__file__).resolve().parents[1]
+    / "data"
+    / "palisades_roads_snapshot.graphml"
+)
 CANDIDATE_EXITS = (14109380556,)
 
 

@@ -40,17 +40,17 @@ A small sample containing 30 nodes and 55 directed edges is saved in data/palisa
 
 ### Reproducing the road-network experiments
 
-The Pacific Palisades road network is downloaded from OpenStreetMap using OSMnx. Downloaded datasets in `data/raw/` are intentionally excluded from Git, following the project's repository rules.
+E1–E3 use a fixed Pacific Palisades road-network snapshot stored at `data/palisades_roads_snapshot.graphml`. This file contains 874 nodes and 2,303 directed road edges with estimated capacities. The snapshot is committed to the repository so experiments use the same network across machines.
 
-From the repository root, install the project's Python dependencies and generate the road network:
+The original road data was downloaded from OpenStreetMap using OSMnx and processed by `experiments/fetch_roads.py`. To generate a fresh dataset, run:
 
 ```bash
 python experiments/fetch_roads.py
 ```
 
-This saves the network to `data/raw/palisades_roads.graphml`.
+This saves the downloaded and processed network to `data/raw/palisades_roads.graphml`. The `data/raw/` directory is excluded from Git.
 
-Then run the experiments:
+To reproduce the experiments using the committed snapshot, run the following commands from the repository root:
 
 ```bash
 python experiments/e1_max_flow.py
@@ -58,11 +58,9 @@ python experiments/e2_road_closures.py
 python experiments/e3_best_road_to_widen.py
 ```
 
-Each experiment writes its CSV results and figures to its corresponding folder under `results/`.
+Each experiment writes its CSV results and figures to the corresponding directory under `results/`.
 
-**Reproducibility limitation:** OpenStreetMap data changes over time. Regenerating the network may result in different node counts, road capacities, maximum-flow values, and experiment results compared with the recorded findings. Execution times can also vary between computers.
-
-The scripts require the project's Python dependencies, including OSMnx and NetworkX. Downloading the road data requires internet access.
+**Reproducibility note:** The snapshot fixes the road-network topology and estimated capacities, but execution times may vary between machines. A fresh OpenStreetMap download may produce different road data and will not automatically replace the committed snapshot.
 
 ## Maximum-Flow Validation
 
