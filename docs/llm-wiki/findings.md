@@ -100,7 +100,7 @@ python experiments/e1_max_flow.py
 python experiments/plot_e1.py
 ```
 
-**Commit:** Not committed yet.
+**Commit:** `8abd041` (evacuation model, experiment code, and recorded results).
 
 **Machine:** Apple M4 Mac, 16 GiB RAM, macOS 27.2.1 (build 26B131), Python 3.11.0. CPU load and power conditions during benchmarking were not recorded.
 
@@ -182,7 +182,7 @@ These results represent the maximum modeled throughput from residential intersec
 python experiments/e2_road_closures.py
 ```
 
-**Commit:** Not committed yet.
+**Commit:** `8abd041` (evacuation model, experiment code, and recorded results).
 
 **Machine:** Apple M4 Mac, 16 GiB RAM, macOS 27.2.1 (build 26B131), Python 3.11.0. CPU load and power conditions during benchmarking were not recorded.
 
@@ -239,7 +239,7 @@ These findings show that examining only one original minimum cut is insufficient
 python experiments/e3_best_road_to_widen.py
 ```
 
-**Commit:** Not committed yet.
+**Commit:** `8abd041` (evacuation model, experiment code, and recorded results).
 
 **Machine:** Apple M4 Mac, 16 GiB RAM, macOS 27.2.1 (build 26B131), Python 3.11.0. CPU load and power conditions during benchmarking were not recorded.
 
