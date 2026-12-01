@@ -90,7 +90,7 @@ Road capacities are estimated from OpenStreetMap lane and one-way attributes:
 - When lane information is missing or cannot be interpreted, the model assumes two total lanes for a two-way road or one lane for a one-way road.
 - The model does not separately handle turn lanes, reversible lanes, intersection delays, or ambiguous lane-count values.
 
-Of the 2,303 directed road edges in the downloaded dataset, 1,105 were missing lane information.
+Of the 2,303 directed road edges in the downloaded dataset, 1,105 were missing lane information and 74 had list-valued lane information that the current parser treats as ambiguous. These edges use the default lane assumptions described above.
 
 These assumptions introduce uncertainty into the calculated maximum flow. The results should be interpreted as comparisons within the simplified network model rather than predictions of actual vehicle evacuation rates. Future improvements could include more detailed lane-direction data and sensitivity tests using different capacity assumptions.
 
@@ -114,11 +114,9 @@ These roads were selected as preliminary exit candidates because they connect no
 
 We also checked whether the residential starting nodes could reach at least one candidate exit using directed road connections.
 
-Of the 813 residential starting-node candidates, 811 could reach at least one of the selected exit nodes, while 2 could not.
+Although La Mesa Drive and Palisades Drive were both investigated as potential exits, the current E1–E3 experiments use the Palisades Drive candidate node (`14109380556`) as the single modeled exit. Of the 813 residential starting-node candidates, 811 can reach this selected exit. The exit remains provisional and has not been verified as an officially designated or safe wildfire evacuation route.
 
-These exits are preliminary modeling choices. They have not yet been verified as safe or officially designated wildfire evacuation routes.
-
-For the current network model, residential intersections represent potential evacuation origins, and boundary-crossing roads represent potential exits. Future improvements could incorporate population data, road closures, and official evacuation-route information.
+For the current network model, residential intersections represent potential evacuation origins, and the selected Palisades Drive node represents the modeled exit.
 
 ### Exit-node verification
 
@@ -141,7 +139,7 @@ The candidates are modeling assumptions, not officially designated or verified s
 
 For this experiment, we compared Ford-Fulkerson and Edmonds-Karp to see how their running times change with different network sizes.
 
-We tested random networks with 30, 100, 300, and 1,000 nodes. We also used the Pacific Palisades road network from Issue #10, which has 874 nodes and 2,303 directed edges.
+We tested random networks with 30, 100, 300, 1,000, and 2,000 nodes, using three random seeds and three capacity settings.
 
 Each algorithm was tested five times on each network. We recorded the running times, maximum flow, augmenting paths, and edges scanned.
 
