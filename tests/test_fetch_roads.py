@@ -53,3 +53,47 @@ def test_download_retry_limit(error):
     assert sleep.call_args_list == [call(10), call(20)]
     assert "palisades_roads_snapshot.graphml" in str(exc.value)
     assert isinstance(exc.value.__cause__, error)
+
+
+def test_deadline_download_success():
+    graph = nx.MultiDiGraph()
+    graph.add_edge(1, 2)
+
+    with patch.object(f.subprocess, "run") as run:
+        with patch.object(f.ox, "load_graphml", return_value=graph):
+            result = f.download_roads_with_deadline(f.center)
+
+    assert result is graph
+    assert run.call_count == 1
+    assert run.call_args.kwargs["timeout"] == f.OVERPASS_DEADLINE
+    assert run.call_args.kwargs["check"] is True
+
+
+def test_deadline_expiration():
+    error = f.subprocess.TimeoutExpired(
+        cmd="download",
+        timeout=f.OVERPASS_DEADLINE,
+    )
+
+    with patch.object(f.subprocess, "run", side_effect=error):
+        with pytest.raises(RuntimeError) as exc:
+            f.download_roads_with_deadline(f.center)
+
+    assert "deadline" in str(exc.value)
+    assert "palisades_roads_snapshot.graphml" in str(exc.value)
+    assert exc.value.__cause__ is error
+
+
+def test_deadline_process_failure():
+    error = f.subprocess.CalledProcessError(
+        returncode=1,
+        cmd="download",
+    )
+
+    with patch.object(f.subprocess, "run", side_effect=error):
+        with pytest.raises(RuntimeError) as exc:
+            f.download_roads_with_deadline(f.center)
+
+    assert "process failed" in str(exc.value)
+    assert "palisades_roads_snapshot.graphml" in str(exc.value)
+    assert exc.value.__cause__ is error

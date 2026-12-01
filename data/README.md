@@ -55,12 +55,14 @@ the existing experiments to run independently of external services.
 
 ## Overpass configuration and failure handling
 
-The road download script supports two environment variables:
+The road download script supports three environment variables:
 
 - `OVERPASS_URL`: Overpass API endpoint.
   Default: `https://overpass-api.de/api`.
 - `OVERPASS_TIMEOUT`: Positive integer request timeout in seconds.
   Default: 180 seconds.
+- `OVERPASS_DEADLINE`: Positive integer subprocess deadline in seconds.
+  Default: 600 seconds per graph download.
 
 Example with a custom timeout:
 
@@ -73,7 +75,16 @@ If all three attempts fail, the downloader raises an error explaining
 that E1-E3 can still run using the committed road-network snapshot.
 
 OSMnx's internal HTTP 429 and 504 retry behavior remains unchanged.
-The three-attempt limit is not a strict overall execution-time limit.
+Both road downloads now execute in separate subprocesses with a
+configurable deadline. If the deadline expires, the subprocess is
+terminated and offline snapshot instructions are provided.
+
+Example with a custom overall deadline:
+
+    OVERPASS_DEADLINE=300 python experiments/fetch_roads.py
+
+The deadline applies separately to the 3,000-meter and 3,500-meter
+download subprocesses, not to the entire script.
 
 Automated tests in `tests/test_fetch_roads.py` verify successful
 downloads, recovery from simulated connection failures, retry limits,

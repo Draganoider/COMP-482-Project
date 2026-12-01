@@ -1,4 +1,7 @@
 import os
+import subprocess
+import sys
+import tempfile
 import time
 from collections import Counter
 from pathlib import Path
@@ -33,6 +36,13 @@ ox.settings.requests_timeout = int(
 if ox.settings.requests_timeout <= 0:
     raise ValueError("OVERPASS_TIMEOUT must be a positive integer")
 
+OVERPASS_DEADLINE = int(
+    os.environ.get("OVERPASS_DEADLINE", "600")
+)
+
+if OVERPASS_DEADLINE <= 0:
+    raise ValueError("OVERPASS_DEADLINE must be a positive integer")
+
 def download_roads(center, distance=3000):
     """Download roads with limited retries for connection failures."""
     max_attempts = 3
@@ -59,6 +69,52 @@ def download_roads(center, distance=3000):
                 f"Retrying in {delay} seconds."
             )
             time.sleep(delay)
+
+def download_roads_with_deadline(center, distance=3000):
+    """Run the road download in a subprocess with an overall deadline."""
+    with tempfile.TemporaryDirectory() as directory:
+        output = Path(directory) / "roads.graphml"
+
+        worker_code = (
+            "import sys; "
+            "from experiments import fetch_roads as f; "
+            "center = (float(sys.argv[1]), float(sys.argv[2])); "
+            "graph = f.download_roads(center, int(sys.argv[3])); "
+            "f.ox.save_graphml(graph, filepath=sys.argv[4])"
+        )
+
+        command = [
+            sys.executable,
+            "-c",
+            worker_code,
+            str(center[0]),
+            str(center[1]),
+            str(distance),
+            str(output),
+        ]
+
+        try:
+            subprocess.run(
+                command,
+                check=True,
+                timeout=OVERPASS_DEADLINE,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(
+                f"Overpass download exceeded the "
+                f"{OVERPASS_DEADLINE}-second deadline. "
+                "Existing E1-E3 experiments can use "
+                "data/palisades_roads_snapshot.graphml offline."
+            ) from exc
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError(
+                "Overpass download process failed. "
+                "Existing E1-E3 experiments can use "
+                "data/palisades_roads_snapshot.graphml offline."
+            ) from exc
+
+        return ox.load_graphml(output)
+
 
 def assign_network_capacities(graph):
     """Assign and validate estimated capacities for every road edge."""
@@ -104,7 +160,7 @@ def save_network(graph):
 
 def main():
     """Download, analyze, and save the Pacific Palisades road network."""
-    G = download_roads(center)
+    G = download_roads_with_deadline(center)
 
     # Count intersections and road connections
     print("Number of nodes:", len(G.nodes))
@@ -389,7 +445,7 @@ def main():
     print("Total boundary terminals:", len(boundary_terminal_nodes))
     print("Terminals with outgoing edges:", len(outgoing_terminals))
 
-    larger_G = download_roads(center, distance=3500)
+    larger_G = download_roads_with_deadline(center, distance=3500)
 
     # Check which terminal nodes connect to roads outside our graph
     confirmed_crossings = []
