@@ -30,15 +30,13 @@ The hypotheses behind each are in [findings.md](../docs/llm-wiki/findings.md#hyp
 
 We use OpenStreetMap road data downloaded through OSMnx for a study area centered near Pacific Palisades, California. The initial network contains 874 nodes and 2,303 directed road edges. Each edge has an estimated capacity in cars per hour, based on lane information and provisional assumptions.
 
-Some roads do not include lane information, so default lane counts are used. These assumptions will be documented and verified before the final report.
+Some roads do not include lane information, so estimated default lane counts are used. The assumptions and limitations are explained in the Road Capacity Assumptions section below.
 
-Residential roads are used to identify potential evacuation starting intersections. Preliminary analysis found 813 residential starting-node candidates, with 811 able to reach at least one of the two currently selected candidate exit nodes. These exits are not yet verified evacuation destinations.
+Residential roads are used to identify potential evacuation starting intersections. We identified 813 residential starting-node candidates, of which 811 could reach the selected candidate exit on Palisades Drive. These 811 reachable origins are connected to an artificial super-source, while the candidate exit is connected to an artificial super-sink. The augmented evacuation network contains 876 nodes and 3,115 edges. The exit is provisional and has not been verified as a safe evacuation destination.
 
 The road data has been converted into the project's FlowNetwork format, preserving all 874 nodes, 2,303 directed edges, and their individual modeled capacities.
 
 A small sample containing 30 nodes and 55 directed edges is saved in data/palisades_sample.graphml. This sample is weakly connected and all its edges have positive capacities.
-
-### Reproducing the road-network experiments
 
 ### Reproducing the road-network experiments
 

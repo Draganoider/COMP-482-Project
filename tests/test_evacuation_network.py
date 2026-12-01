@@ -4,7 +4,11 @@ import sys
 from pathlib import Path
 
 import networkx as nx
+import osmnx as ox
 import pytest
+
+from evac.edmonds_karp import edmonds_karp
+from evac.network import FlowNetwork
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 
@@ -103,3 +107,43 @@ def test_builder_rejects_unreachable_residential_nodes(monkeypatch):
         match="No residential starting nodes can reach",
     ):
         evacuation_network.build_evacuation_network()
+
+def test_palisades_sample_matches_networkx():
+    sample_path = (
+        Path(__file__).resolve().parents[1]
+        / "data"
+        / "palisades_sample.graphml"
+    )
+    graph = ox.load_graphml(sample_path)
+
+    team_network = FlowNetwork()
+    reference_graph = nx.DiGraph()
+    reference_graph.add_nodes_from(graph.nodes)
+
+    for node in graph.nodes:
+        team_network.add_node(node)
+
+    for u, v, _key, data in graph.edges(keys=True, data=True):
+        capacity = int(data["capacity"])
+        team_network.add_edge(u, v, capacity)
+
+        if reference_graph.has_edge(u, v):
+            reference_graph[u][v]["capacity"] += capacity
+        else:
+            reference_graph.add_edge(u, v, capacity=capacity)
+
+    source = next(iter(reference_graph.nodes))
+    reachable = nx.descendants(reference_graph, source)
+
+    assert reachable, "Sample source must reach another node"
+    sink = sorted(reachable)[-1]
+
+    expected = nx.maximum_flow_value(
+        reference_graph,
+        source,
+        sink,
+        capacity="capacity",
+    )
+    actual = edmonds_karp(team_network, source, sink)
+
+    assert actual.value == expected
