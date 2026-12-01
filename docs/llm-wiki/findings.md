@@ -89,7 +89,7 @@ For the maximum-flow test, NetworkX gave us 1,600 cars per hour. Our team's Edmo
 
 **Caveats:** The road capacities are estimates because we do not have exact traffic information for every road. Some roads were also missing lane information. The two exit roads are only possible exits for our model, and we still need to do more testing with larger networks and different road conditions.
 
-### E1: Ford-Fulkerson vs Edmonds-Karp (2026-11-21)
+### E1: Ford-Fulkerson vs Edmonds-Karp (Updated 2026-11-30)
 
 **Hypothesis:** We wanted to compare Ford-Fulkerson and Edmonds-Karp to see which algorithm runs faster when the network gets larger.
 
@@ -102,43 +102,77 @@ python experiments/plot_e1.py
 
 **Commit:** Not committed yet.
 
-**Machine:** Mac, Python 3.11.
+**Machine:** Apple M4 Mac, 16 GiB RAM, macOS 27.2.1 (build 26B131), Python 3.11.0. CPU load and power conditions during benchmarking were not recorded.
+
 
 **Inputs:**
-- Randomly generated networks with 30, 100, 300, and 1,000 nodes.
-- Random seed of 42.
-- Maximum random edge capacity of 100.
-- An additional path connecting the source to the sink.
-- Each algorithm was tested five times per network.
-- Pacific Palisades road network with 874 nodes and 2,303 directed edges.
+- Randomly generated directed networks with 30, 100, 300, 1,000, and 2,000 nodes.
+- Three random seeds: 42, 43, and 44.
+- Maximum random edge capacities of 10, 100, and 1,000.
+- An additional source-to-sink path, with each added edge assigned the selected maximum capacity.
+- Five timing repetitions per network configuration, for both algorithms.
+- A total of 45 synthetic network configurations and 450 algorithm executions.
+- Raw augmenting-path counts, edge scans, and normalized edge scans were recorded.
+- Pacific Palisades original road network: 874 nodes and 2,303 directed edges.
+- Pacific Palisades augmented evacuation network: 876 nodes and 3,115 edges.
+- Residential intersections connected to a super-source, with one reachable candidate exit connected to a super-sink.
+- Estimated road capacities based on directional lane counts, using 800 cars/hour per lane.
+
 
 **Results:**
 
-We tested both algorithms using random networks of different sizes. Both algorithms returned the same maximum-flow values for each network.
+We compared Ford-Fulkerson and Edmonds-Karp across 45 synthetic network configurations, using three random seeds and three capacity settings for each network size. Each algorithm was executed five times per configuration.
 
-In the synthetic-network tests, Edmonds-Karp was faster on networks with 100, 300, and 1,000 nodes. However, Ford-Fulkerson was slightly faster on the 30-node network. On the Pacific Palisades network, Ford-Fulkerson was also faster. Both algorithms returned the same maximum-flow values in every test.
+Both algorithms returned identical maximum-flow values for the paired configurations.
 
-We also tested both algorithms on the Pacific Palisades road network.
+The table reports the median of the nine configuration-level median execution times at each network size.
 
-| Network | Ford-Fulkerson (ms) | Edmonds-Karp (ms) | Maximum Flow |
+| Network size | Ford-Fulkerson (ms) | Edmonds-Karp (ms) | Configurations where EK was faster |
 |---|---:|---:|---:|
-| 30 nodes | 0.0560 | 0.0585 | 154 |
-| 100 nodes | 0.3727 | 0.1536 | 100 |
-| 300 nodes | 1.4406 | 0.9944 | 100 |
-| 1,000 nodes | 8.7607 | 3.9038 | 100 |
-| Pacific Palisades | 0.5566 | 0.8503 | 3200 |
+| 30 nodes | 0.0495 | 0.0524 | 2/9 |
+| 100 nodes | 0.2133 | 0.2771 | 6/9 |
+| 300 nodes | 2.3821 | 1.1082 | 8/9 |
+| 1,000 nodes | 21.9438 | 4.2727 | 8/9 |
+| 2,000 nodes | 48.1087 | 8.9518 | 8/9 |
 
-For the Pacific Palisades test, Ford-Fulkerson was slightly faster. Both algorithms returned the same maximum flow.
+Edmonds-Karp was faster in 32 of the 45 configurations, while Ford-Fulkerson was faster in 13.
+
+We also compared normalized edge scans, calculated by dividing the number of edges scanned by the total number of edges in the network.
+
+| Network size | FF normalized scans | EK normalized scans |
+|---|---:|---:|
+| 30 nodes | 3.83 | 5.33 |
+| 100 nodes | 6.92 | 10.10 |
+| 300 nodes | 23.61 | 13.29 |
+| 1,000 nodes | 69.55 | 14.30 |
+| 2,000 nodes | 70.16 | 15.19 |
+
+At 2,000 nodes, Edmonds-Karp was approximately 5.4 times faster and performed approximately 4.6 times fewer normalized edge scans.
+
+**Pacific Palisades evacuation network:**
+
+The augmented evacuation network contained 876 nodes and 3,115 edges, including the artificial super-source and super-sink connections.
+
+Both algorithms returned a maximum flow of 1,600 cars/hour.
+
+| Algorithm | Median execution time |
+|---|---:|
+| Ford-Fulkerson | 1.2689 ms |
+| Edmonds-Karp | 1.4833 ms |
+
+These results represent the maximum modeled throughput from residential intersections to one reachable candidate exit, not an estimate of the number of residents who could safely evacuate per hour.
 
 **Plot:** `results/e1/e1_max_flow.png`
 
 **CSV Files:** `results/e1/e1_max_flow.csv`, `results/e1/e1_palisades.csv`, `results/e1/e1_max_flow_runs.csv`, and `results/e1/e1_palisades_runs.csv`
 
-**What it shows:** These results partly support H1. Edmonds-Karp performed better on the larger synthetic networks, while Ford-Fulkerson performed better on the smallest network and the Pacific Palisades network. This shows that algorithm performance depends on the network being tested. Our experiments do not prove the theoretical complexity bounds.
 
-**Caveats:** We only used one random seed and four synthetic network sizes. We also added a path to make sure the source could reach the sink. Our road capacities are estimates, and the Pacific Palisades test used only one source and sink. More testing would help us understand how the algorithms perform in other situations.
+**What it shows:** The results partly support H1. Edmonds-Karp was faster in 32 of 45 synthetic network configurations, with a stronger advantage on larger networks. At 2,000 nodes, Edmonds-Karp was approximately 5.4 times faster and performed approximately 4.6 times fewer normalized edge scans. Ford-Fulkerson remained competitive on smaller networks and was slightly faster in the Pacific Palisades evacuation experiment. These observations demonstrate differences in practical performance but do not prove the algorithms' theoretical complexity bounds.
 
-### E2: Road Closure Analysis (2026-11-21)
+**Caveats:** The synthetic experiments used three seeds, three maximum-capacity settings, and five network sizes. Each generated network included an additional source-to-sink path to guarantee connectivity, which may influence algorithm performance. The results are specific to these generated networks and implementations. Road capacities in the Pacific Palisades model are estimates, including assumptions for missing lane data. The evacuation model connects reachable residential intersections to a super-source and uses one provisional candidate exit connected to a super-sink. The artificial terminal connections do not represent actual traffic demand, travel times, congestion dynamics, or confirmed evacuation safety. The 1,600 cars/hour maximum flow is therefore an idealized modeled throughput, not a validated evacuation forecast.
+
+
+### E2: Road Closure Analysis (Updated 2026-11-30)
 
 **Hypothesis:** We wanted to find out which road closures would have the biggest effect on evacuation capacity and whether those roads were part of the minimum cut.
 
@@ -150,34 +184,41 @@ python experiments/e2_road_closures.py
 
 **Commit:** Not committed yet.
 
-**Machine:** Mac, Python 3.11.
+**Machine:** Apple M4 Mac, 16 GiB RAM, macOS 27.2.1 (build 26B131), Python 3.11.0. CPU load and power conditions during benchmarking were not recorded.
+
 
 **Inputs:**
-- Pacific Palisades road network with 874 nodes and 2,303 directed edges.
-- Source node: 123082625
-- Sink node: 13418556508
-- Each directed road was closed individually by setting its capacity to zero.
+- Pacific Palisades original road network: 874 nodes and 2,303 directed road edges.
+- Augmented evacuation network: 876 nodes and 3,115 edges, including artificial super-source and super-sink connections.
+- Residential intersections that can reach the selected candidate exit were connected to the super-source.
+- One provisional candidate exit on Palisades Drive was connected to the super-sink.
+- Source: `s` (super-source).
+- Sink: `t` (super-sink).
+- Estimated road capacity of 800 cars/hour per directional lane, with assumptions for missing lane information.
+- All 2,303 physical directed road edges were tested individually.
+- Each road closure was simulated by setting the selected edge's capacity to zero and recalculating maximum flow using Edmonds-Karp.
+- Artificial super-terminal connections were excluded from the road-closure tests.
+
 
 **Results:**
 
-The original maximum flow was 3,200 cars per hour, which matched the minimum-cut capacity. The minimum cut contained 2 directed road edges.
+The baseline maximum flow was 1,600 cars/hour, matching the minimum-cut capacity of 1,600 cars/hour. The original minimum cut contained one directed road edge.
 
-We tested all 2,303 directed road edges to see how much the maximum flow decreased when each one was closed.
+We independently simulated the closure of all 2,303 physical directed road edges and recalculated maximum flow after each closure.
 
 | Road Edge ID | Capacity Lost (cars/hour) | In Original Minimum Cut? |
 |---|---:|---|
-| 2636 | 1600 | Yes |
-| 2638 | 1600 | Yes |
-| 2640 | 1600 | No |
-| 4540 | 1600 | No |
-| 56 | 800 | No |
-| 64 | 800 | No |
-| 70 | 800 | No |
-| 80 | 800 | No |
-| 84 | 800 | No |
-| 90 | 800 | No |
+| 4154 | 1600 | No |
+| 4284 | 1600 | Yes |
 
-Four road edges caused a capacity loss of 1,600 cars per hour. Two were part of the original minimum cut, while the other two were not.
+Closing either of these roads reduced the modeled maximum flow from 1,600 cars/hour to zero.
+
+Road 4284 belonged to the original minimum cut. Road 4154 was not part of that particular minimum cut, but its closure also eliminated all modeled flow.
+
+The other 2,301 directed road edges produced zero capacity loss when closed individually.
+
+These findings show that examining only one original minimum cut is insufficient to identify every road whose closure can reduce evacuation throughput.
+
 
 **Plot:** `results/e2/e2_top_closures.png`
 
@@ -185,9 +226,10 @@ Four road edges caused a capacity loss of 1,600 cars per hour. Two were part of 
 
 **What it shows:** Some roads outside the original minimum cut can still cause a large decrease in maximum flow when closed. This means checking only the original minimum cut is not enough to identify every road that could affect evacuation capacity.
 
-**Caveats:** The road capacities are estimates, and we only used one source and sink. Each directed edge was tested separately, so closing a two-way physical street could have a different effect. The results show how the model behaves, not necessarily what would happen during a real wildfire evacuation.
 
-### E3: Best Road to Widen (2026-11-22)
+**Caveats:** Road capacities are estimates based on directional lane counts, with assumptions for missing lane information. The model uses 811 reachable residential starting nodes connected to a super-source and one provisional candidate exit connected to a super-sink. The exit has not been independently verified as a safe evacuation destination. Each directed road edge was closed separately, so closing both directions of a physical street could have a different effect. The model does not incorporate actual household demand, traffic queues, travel times, fire progression, or simultaneous road closures. These results describe idealized network throughput rather than real-world evacuation outcomes.
+
+### E3: Best Road to Widen (Updated 2026-11-30)
 
 **Hypothesis:** We wanted to find out which road would improve evacuation capacity the most if we added one lane. We also wanted to see whether roads in the minimum cut were always the best ones to widen.
 
@@ -199,35 +241,49 @@ python experiments/e3_best_road_to_widen.py
 
 **Commit:** Not committed yet.
 
-**Machine:** Mac, Python 3.11.
+**Machine:** Apple M4 Mac, 16 GiB RAM, macOS 27.2.1 (build 26B131), Python 3.11.0. CPU load and power conditions during benchmarking were not recorded.
 
 **Inputs:**
-- Pacific Palisades road network with 874 nodes and 2,303 directed edges.
-- Source node: 123082625
-- Sink node: 13418556508
-- Each directed road was tested with an additional 800 cars/hour of capacity.
-- Two small synthetic networks were used to test different bottlenecks.
+- Pacific Palisades original road network: 874 nodes and 2,303 directed road edges.
+- Augmented evacuation network: 876 nodes and 3,115 edges, including artificial super-source and super-sink connections.
+- The same 811 reachable residential starting nodes and one provisional candidate exit used in E1 and E2.
+- Source: `s` (super-source).
+- Sink: `t` (super-sink).
+- Each of the 2,303 physical directed road edges was widened independently by adding 800 cars/hour of capacity, representing one hypothetical directional lane.
+- Maximum flow was recalculated after each widening using Edmonds-Karp.
+- Artificial super-terminal edges were excluded from widening tests.
+- Synthetic networks were also tested to compare single-bottleneck and multiple-bottleneck situations.
+
 
 **Results:**
 
-The original maximum flow for the Pacific Palisades network was 3,200 cars per hour. We tested widening all 2,303 directed roads individually by adding 800 cars per hour to each road.
+The Pacific Palisades evacuation network had a baseline maximum flow of 1,600 cars/hour, matching its minimum-cut capacity. The original minimum cut contained one directed road edge.
 
-None of the roads increased the maximum flow. This suggests that widening only one road is not enough to improve the flow for our selected source and sink.
+We independently tested widening all 2,303 physical directed road edges by adding 800 cars/hour of capacity to each edge.
 
-We also tested two smaller networks to understand why.
+None of the 2,303 individual road widenings increased the maximum flow. Every tested road produced a capacity gain of zero.
 
-| Network | Original Maximum Flow | Best Widening Gain |
+Road 4284 was part of the original minimum cut. Its capacity increased from 1,600 to 2,400 cars/hour, but the network's maximum flow remained 1,600 cars/hour.
+
+We also tested synthetic networks to investigate how multiple bottlenecks affect widening gains.
+
+| Network | Original Maximum Flow (cars/hour) | Best Widening Gain (cars/hour) |
 |---|---:|---:|
-| Pacific Palisades | 3200 | 0 |
+| Pacific Palisades evacuation network | 1600 | 0 |
 | Equal bottlenecks | 100 | 0 |
 | Single bottleneck | 100 | 800 |
 
-In the equal-bottleneck network, widening either road did not improve maximum flow because the other road still limited it.
+In the equal-bottleneck synthetic network, widening one road did not improve maximum flow because another bottleneck remained.
 
-In the single-bottleneck network, widening the road with capacity 100 increased maximum flow from 100 to 900. Widening the other road did not help.
+In the single-bottleneck synthetic network, widening the limiting road increased maximum flow by 800 cars/hour.
+
+These results show that increasing the capacity of one minimum-cut road does not necessarily increase total network throughput. Other bottlenecks may continue to limit the maximum flow.
 
 **Plot:** `results/e3/e3_widening_comparison.png`
 
 **CSV Files:** `results/e3/e3_widening_gains.csv` and `results/e3/e3_synthetic.csv`
 
-**What it shows:** A road being part of the minimum cut does not always mean widening it will improve maximum flow. Sometimes other bottlenecks prevent
+
+**What it shows:** The results support H3 by demonstrating that widening a road in the original minimum cut does not guarantee an increase in maximum flow. In the Pacific Palisades evacuation network, none of the 2,303 individual road widenings improved throughput. The synthetic tests show why: widening one bottleneck may have no effect when another bottleneck still limits the network. However, widening a single limiting bottleneck can improve maximum flow when no other bottleneck prevents the increase.
+
+**Caveats:** The experiment assumes that adding one directional lane increases a road's capacity by 800 cars/hour, which is an estimated value rather than a measured improvement. Only one directed road edge was widened at a time; combinations of road improvements were not evaluated. The evacuation model uses 811 reachable residential starting nodes and one provisional candidate exit, with idealized super-terminal connections. Actual traffic demand, travel times, congestion, fire progression, and physical road-widening feasibility were not modeled. Therefore, zero widening gain in this experiment does not mean that real road improvements would provide no evacuation benefit.

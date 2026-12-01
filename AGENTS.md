@@ -76,22 +76,20 @@ it. A measurement goes in [findings.md](docs/llm-wiki/findings.md) instead.
 
 ## Current state
 
-**21 November 2026: Phase 2 (proposal) is submitted; Phase 3 (final report) is under way.** The
-[submitted proposal](report/proposal/proposal.pdf) is what we're graded against: **topic 6, the
-Wildfire Evacuation Planner**, in **Python**. **Layer 1 is the commitment**: max flow
-(Ford-Fulkerson and Edmonds-Karp) for the cars per hour the Pacific Palisades roads can move to
-shelters at the area's exits, min cut for the bottleneck roads, then the closure and widening
-what-ifs, with experiments E1–E3. The fire extension (layer 2) and the map app (layer 3) are
-stretch goals; [docs/plan.md](docs/plan.md#scope) has the scope, and decision D10 the model.
-Layer 1's analysis is written ([analysis/](analysis/README.md): the problem, max flow, min cut).
-Its algorithms are in `src/evac/`: the flow network (`network.py`), Ford-Fulkerson
-(`ford_fulkerson.py`), Edmonds-Karp (`edmonds_karp.py`), the min cut (`min_cut.py`) and the
-closure and widening what-ifs (`what_ifs.py`), each checked against NetworkX, and the min cut
-against brute force, in `tests/`. The road data and experiments E1–E3 are not written yet.
 
-What has merged is in [CHANGELOG.md](CHANGELOG.md), and where each phase stands is in the plan's
-[Status](docs/plan.md#status) table. Update this paragraph when a phase starts or finishes, or a
-layer is finished.
+## Current state
+
+**30 November 2026: Phase 2 (proposal) is submitted; Phase 3 (final report) is in progress.** The submitted proposal defines our Wildfire Evacuation Planner project in Python. Layer 1 includes maximum-flow algorithms, minimum-cut analysis, road-closure experiments, and road-widening experiments. The fire-spread extension and map application remain stretch goals.
+
+Layer 1 algorithms are implemented in `src/evac/`, including Ford-Fulkerson, Edmonds-Karp, minimum cut, and road what-if functions. Their correctness is checked using automated tests, NetworkX reference calculations, and small brute-force examples.
+
+The Pacific Palisades road data pipeline and experiments E1–E3 have been implemented. The experiments use a shared residential-to-exit evacuation model with 811 reachable residential starting nodes and one provisional candidate exit. The augmented network contains 876 nodes and 3,115 edges. Its baseline maximum flow is 1,600 cars/hour under estimated road-capacity assumptions.
+
+E1 compares both maximum-flow algorithms across 45 synthetic configurations. E2 evaluates individual closures of 2,303 directed roads. E3 evaluates individual road widenings. The measurements are documented in `docs/llm-wiki/findings.md`, and the Results and Discussion draft is in `report/final/results_discussion.md`.
+
+The updated experiments and documentation are being prepared for review in PR #42. The evacuation results are idealized model outputs, not validated real-world evacuation forecasts. See `docs/plan.md` for project status, decisions, and remaining questions.
+
+What has merged is recorded in `CHANGELOG.md`, and current phase status is tracked in `docs/plan.md`.
 
 ## Stack
 

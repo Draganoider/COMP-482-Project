@@ -1317,8 +1317,8 @@ road_id,original_capacity,added_capacity,capacity_gain,in_min_cut
 2630,800,800,0,False
 2632,1600,800,0,False
 2634,800,800,0,False
-2636,1600,800,0,True
-2638,1600,800,0,True
+2636,1600,800,0,False
+2638,1600,800,0,False
 2640,1600,800,0,False
 2642,800,800,0,False
 2644,800,800,0,False
@@ -2141,7 +2141,7 @@ road_id,original_capacity,added_capacity,capacity_gain,in_min_cut
 4278,800,800,0,False
 4280,800,800,0,False
 4282,800,800,0,False
-4284,1600,800,0,False
+4284,1600,800,0,True
 4286,800,800,0,False
 4288,800,800,0,False
 4290,800,800,0,False

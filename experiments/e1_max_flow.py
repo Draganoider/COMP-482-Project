@@ -5,103 +5,118 @@ import sys
 import time
 from pathlib import Path
 
-import osmnx as ox
+from evacuation_network import build_evacuation_network
 
 from evac.edmonds_karp import edmonds_karp
 from evac.ford_fulkerson import ford_fulkerson
 from evac.generators import random_network
-from evac.network import FlowNetwork
 
 
 # Different network sizes
 def run_synthetic_experiments():
-    sizes = [30, 100, 300, 1000]
+    sizes = [30, 100, 300, 1000, 2000]
+    seeds = [42, 43, 44]
+    capacities = [10, 100, 1000]
 
     results = []
 
     run_results = []
 
     for n in sizes:
-    # Generate a network
-        network = random_network(
-            n=n,
-            m=n * 2,
-            max_capacity=100,
-            seed=42
-        )
-        for node in range(n - 1):
-            network.add_edge(node, node + 1, 100)
+        for seed in seeds:
+            for capacity in capacities:
+                network = random_network(
+                    n=n,
+                    m=n * 2,
+                    max_capacity=capacity,
+                    seed=seed
+                )
 
-        ff_times = []
-        ek_times = []
+            # Ensure a source-to-sink path exists
+                for node in range(n - 1):
+                    network.add_edge(node, node + 1, capacity)
+
+                ff_times = []
+                ek_times = []
 
     # Repeat each test 5 times
-        for i in range(5):
-            start = time.perf_counter()
-            ff_result = ford_fulkerson(network, 0, n - 1)
-            ff_time = (time.perf_counter() - start) * 1000
-            ff_times.append(ff_time)
+                for i in range(5):
+                    start = time.perf_counter()
+                    ff_result = ford_fulkerson(network, 0, n - 1)
+                    ff_time = (time.perf_counter() - start) * 1000
+                    ff_times.append(ff_time)
 
-            start = time.perf_counter()
-            ek_result = edmonds_karp(network, 0, n - 1)
-            ek_time = (time.perf_counter() - start) * 1000
-            ek_times.append(ek_time)
+                    start = time.perf_counter()
+                    ek_result = edmonds_karp(network, 0, n - 1)
+                    ek_time = (time.perf_counter() - start) * 1000
+                    ek_times.append(ek_time)
 
         # Both algorithms should produce the same answer
-            assert ff_result.value == ek_result.value
-            ff_paths = ff_result.augmenting_paths
-            ff_scanned = ff_result.edges_scanned
+                    assert ff_result.value == ek_result.value
+                    ff_paths = ff_result.augmenting_paths
+                    ff_scanned = ff_result.edges_scanned
+                    ff_normalized_scans = ff_scanned / network.num_edges
 
-            ek_paths = ek_result.augmenting_paths
-            ek_scanned = ek_result.edges_scanned
-            run_results.append({
-                "algorithm": "Ford-Fulkerson",
-                "nodes": n,
-                "edges": n * 2 + (n - 1),
-                "seed": 42,
-                "repetition": i + 1,
-                "max_flow": ff_result.value,
-                "time_ms": ff_time,
-                "augmenting_paths": ff_result.augmenting_paths,
-                "edges_scanned": ff_result.edges_scanned
-            })
+                    ek_paths = ek_result.augmenting_paths
+                    ek_scanned = ek_result.edges_scanned
+                    ek_normalized_scans = ek_scanned / network.num_edges
+                    run_results.append({
+                        "algorithm": "Ford-Fulkerson",
+                        "normalized_edge_scans": ff_normalized_scans,
+                        "nodes": n,
+                        "edges": n * 2 + (n - 1),
+                        "seed": seed,
+                        "repetition": i + 1,
+                        "max_flow": ff_result.value,
+                        "time_ms": ff_time,
+                        "augmenting_paths": ff_result.augmenting_paths,
+                        "edges_scanned": ff_result.edges_scanned
+                    })
 
-            run_results.append({
-                "algorithm": "Edmonds-Karp",
-                "nodes": n,
-                "edges": n * 2 + (n - 1),
-                "seed": 42,
-                "repetition": i + 1,
-                "max_flow": ek_result.value,
-                "time_ms": ek_time,
-                "augmenting_paths": ek_result.augmenting_paths,
-                "edges_scanned": ek_result.edges_scanned
-            })
+                    run_results.append({
+                        "algorithm": "Edmonds-Karp",
+                        "normalized_edge_scans": ek_normalized_scans,
+                        "nodes": n,
+                        "edges": n * 2 + (n - 1),
+                        "seed": seed,
+                        "repetition": i + 1,
+                        "max_flow": ek_result.value,
+                        "time_ms": ek_time,
+                        "augmenting_paths": ek_result.augmenting_paths,
+                        "edges_scanned": ek_result.edges_scanned
+                    })
 
-        print(f"\nNetwork size: {n} nodes")
-        print(f"Maximum flow: {ff_result.value}")
-        print(f"Ford-Fulkerson median: {statistics.median(ff_times):.4f} ms")
-        print(f"Edmonds-Karp median: {statistics.median(ek_times):.4f} ms")
+                print(f"\nNetwork size: {n} nodes | Seed: {seed} | Max capacity: {capacity}")
+                print(f"Maximum flow: {ff_result.value}")
+                print(f"Ford-Fulkerson median: {statistics.median(ff_times):.4f} ms")
+                print(f"Edmonds-Karp median: {statistics.median(ek_times):.4f} ms")
 
-        print("Ford-Fulkerson augmenting paths:", ff_paths)
-        print("Ford-Fulkerson edges scanned:", ff_scanned)
-        print("Edmonds-Karp augmenting paths:", ek_paths)
-        print("Edmonds-Karp edges scanned:", ek_scanned)
+                print("Ford-Fulkerson augmenting paths:", ff_paths)
+                print("Ford-Fulkerson edges scanned:", ff_scanned)
+                print("Edmonds-Karp augmenting paths:", ek_paths)
+                print("Edmonds-Karp edges scanned:", ek_scanned)
 
-        results.append({
-            "nodes": n,
-            "edges": n * 2 + (n - 1),
-            "max_flow": ff_result.value,
-            "ff_median_ms": statistics.median(ff_times),
-            "ek_median_ms": statistics.median(ek_times)
-        })
+                results.append({
+                    "nodes": n,
+                    "edges": n * 2 + (n - 1),
+                    "seed": seed,
+                    "max_capacity": capacity,
+                    "max_flow": ff_result.value,
+                    "ff_median_ms": statistics.median(ff_times),
+                    "ek_median_ms": statistics.median(ek_times)
+                })
 
     Path("results/e1").mkdir(parents=True, exist_ok=True)
 
     with open("results/e1/e1_max_flow.csv", "w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=[
-            "nodes", "edges", "max_flow",
-            "ff_median_ms", "ek_median_ms"
+            "nodes",
+            "edges",
+            "seed",
+            "max_capacity",
+            "max_flow",
+            "ff_median_ms",
+            "ek_median_ms"
         ])
 
         writer.writeheader()
@@ -111,6 +126,7 @@ def run_synthetic_experiments():
     with open("results/e1/e1_max_flow_runs.csv", "w", newline="") as file:
             writer = csv.DictWriter(file, fieldnames=[
                 "algorithm",
+                "normalized_edge_scans",
                 "nodes",
                 "edges",
                 "seed",
@@ -127,23 +143,13 @@ def run_synthetic_experiments():
 # Test the Pacific Palisades road network
 def run_palisades_experiment():
 
-    G = ox.load_graphml("data/raw/palisades_roads.graphml")
+    road_network, source, sink = build_evacuation_network()
 
-    road_network = FlowNetwork()
-
-    for node in G.nodes:
-        road_network.add_node(node)
-
-    for u, v, _key, data in G.edges(keys=True, data=True):
-        road_network.add_edge(u, v, int(data["capacity"]))
-
-    print("\nPacific Palisades road network loaded!")
+    print("\nPacific Palisades evacuation network loaded!")
     print("Nodes:", road_network.num_nodes)
     print("Edges:", road_network.num_edges)
-
-# Compare both algorithms on the real road network
-    source = 123082625
-    sink = 13418556508
+    print("Source:", source)
+    print("Sink:", sink)
 
 # Repeat the real-road comparison 5 times
     ff_road_times = []

@@ -1,21 +1,34 @@
 
 import csv
+import statistics
+from collections import defaultdict
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-nodes = []
-ff_times = []
-ek_times = []
+# Group benchmark results by network size
+results = defaultdict(lambda: {"ff": [], "ek": []})
 
-# Read the experiment results
 with open("results/e1/e1_max_flow.csv", newline="") as file:
     reader = csv.DictReader(file)
 
     for row in reader:
-        nodes.append(int(row["nodes"]))
-        ff_times.append(float(row["ff_median_ms"]))
-        ek_times.append(float(row["ek_median_ms"]))
+        n = int(row["nodes"])
+        results[n]["ff"].append(float(row["ff_median_ms"]))
+        results[n]["ek"].append(float(row["ek_median_ms"]))
+
+# Calculate one median per network size
+nodes = sorted(results)
+
+ff_times = [
+    statistics.median(results[n]["ff"])
+    for n in nodes
+]
+
+ek_times = [
+    statistics.median(results[n]["ek"])
+    for n in nodes
+]
 
 # Plot both algorithms
 plt.plot(nodes, ff_times, marker="o", label="Ford-Fulkerson")
@@ -31,7 +44,7 @@ plt.legend()
 plt.grid(True)
 
 # Save the graph
-Path("results").mkdir(exist_ok=True)
+Path("results/e1").mkdir(parents=True, exist_ok=True)
 plt.savefig("results/e1/e1_max_flow.png", dpi=150, bbox_inches="tight")
 
 print("Graph saved to results/e1/e1_max_flow.png")

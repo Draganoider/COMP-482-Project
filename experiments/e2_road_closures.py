@@ -3,37 +3,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-import osmnx as ox
+from evacuation_network import build_evacuation_network
 
 from evac.edmonds_karp import edmonds_karp
 from evac.min_cut import min_cut
-from evac.network import FlowNetwork
 
-
-# Load the Pacific Palisades road network
-def load_road_network():
-    G = ox.load_graphml("data/raw/palisades_roads.graphml")
-
-    network = FlowNetwork()
-
-    for node in G.nodes:
-        network.add_node(node)
-
-    for u, v, _key, data in G.edges(keys=True, data=True):
-        network.add_edge(u, v, int(data["capacity"]))
-
-    print("Road network loaded!")
-    print("Nodes:", network.num_nodes)
-    print("Edges:", network.num_edges)
-
-    return network
 
 # Using the same source and sink from Issue #11
 def run_road_closure_experiment():
-    network = load_road_network()
-
-    source = 123082625
-    sink = 13418556508
+    network, source, sink = build_evacuation_network()
 
 # Calculate the original maximum flow
     baseline_result = edmonds_karp(network, source, sink)
