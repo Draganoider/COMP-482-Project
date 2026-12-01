@@ -295,6 +295,10 @@ These results show that increasing the capacity of one minimum-cut road does not
 
 ### Road-Capacity Sensitivity Analysis (2026-11-30)
 
+**Commit:** `34faa0b`
+
+**Machine:** Apple M4 Mac, 16 GiB RAM, macOS 27.2.1 (build 26B131), Python 3.11.0. CPU load and power conditions were not recorded.
+
 **Purpose:** Evaluate whether alternative road-capacity assumptions change the modeled maximum evacuation flow.
 
 **Command:**
@@ -323,6 +327,10 @@ The alternative scenario increased the capacities of 408 physical directed road 
 **Caveats:** The road-type multipliers are illustrative sensitivity assumptions, not Highway Capacity Manual–calibrated values. The selected exit remains provisional, and the model does not capture real evacuation demand, intersection delays, queues, or changing wildfire conditions. These results should not be interpreted as validated evacuation capacity.
 
 ### Exit-Corridor Capacity Sensitivity Analysis (2026-12-01)
+
+**Commit:** `24dc5d8`
+
+**Machine:** Apple M4 Mac, 16 GiB RAM, macOS 27.2.1 (build 26B131), Python 3.11.0. CPU load and power conditions were not recorded.
 
 **Purpose:** Evaluate how alternative road-capacity assumptions affect the maximum evacuation flow through the selected Palisades Drive exit corridor.
 
