@@ -34,24 +34,38 @@ To verify the snapshot:
 
 ## Live download verification
 
-On December 1, 2026, live Overpass requests were tested using the
-default and alternative endpoints. Requests timed out, including
-direct HTTP GET and POST requests outside OSMnx.
+On December 1, 2026, live Overpass requests to the default
+and Private.coffee endpoints timed out.
 
-A small-area download through the OpenStreetMap API succeeded.
-The downloaded XML was imported into OSMnx, filtered to selected
-drivable road classifications, and simplified into a directed
-graph containing 13 nodes and 22 edges with one weakly connected
-component.
+An alternative North American Overpass endpoint operated by
+Dresel Systems was subsequently tested successfully:
 
-This confirms small-area live OpenStreetMap retrieval and preliminary
-processing, but does not establish equivalence to the full Overpass
-download pipeline.
+    https://ovp.dresel.systems/api-na
 
-The existing Overpass implementation is retained. Live Overpass
-retrieval remains unverified, while the committed snapshot allows
-the existing experiments to run independently of external services.
+Both full study-area networks were downloaded using OSMnx
+with caching disabled:
 
+| Study distance | Nodes | Directed edges | HTTP status |
+|---|---:|---:|---|
+| 3,000 meters | 874 | 2303 | 200 |
+| 3,500 meters | 1155 | 3063 | 200 |
+
+The complete deadline-protected road processing pipeline
+also completed successfully using the cached main-network
+response and the larger network retrieval.
+
+The regenerated main network was compared against the
+committed snapshot and verified to have identical node IDs,
+directed edge IDs, and road capacities.
+
+To regenerate the network using the verified endpoint:
+
+    OVERPASS_URL=https://ovp.dresel.systems/api-na python experiments/fetch_roads.py
+
+The original OSMnx and Overpass methodology is unchanged.
+Public API availability may fluctuate, so the committed
+snapshot remains the fixed input for reproducible E1-E3
+experiments.
 
 ## Overpass configuration and failure handling
 
