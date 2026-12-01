@@ -26,24 +26,6 @@ def run_road_closure_experiment():
     print("Minimum-cut capacity:", cut.capacity)
     print("Number of roads in the minimum cut:", len(cut.cut_edges))
 
-# Choose one road from the minimum cut
-    road_id = cut.cut_edges[0]
-
-    print("\nTesting road:", road_id)
-
-# Copy the network and reset its flow before closing a road
-    closed_network = network.copy()
-    closed_network.reset_flow()
-    closed_network.set_capacity(road_id, 0)
-
-# Recalculate maximum flow after the closure
-    closed_result = edmonds_karp(closed_network, source, sink)
-
-    capacity_lost = baseline_flow - closed_result.value
-
-    print("Maximum flow after closure:", closed_result.value)
-    print("Capacity lost:", capacity_lost)
-
     # Calculate individual road-closure losses using the shared helper.
     losses = closure_losses(network, source, sink, edmonds_karp)
 

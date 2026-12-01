@@ -26,28 +26,6 @@ def run_widening_experiment():
     print("Minimum-cut capacity:", cut.capacity)
     print("Roads in minimum cut:", len(cut.cut_edges))
 
-# Select one road from the minimum cut
-    road_id = cut.cut_edges[0]
-
-# Copy the network and reset its flow
-    widened_network = network.copy()
-    widened_network.reset_flow()
-
-# Add the estimated capacity of one directional lane
-    original_capacity = widened_network.capacity(road_id)
-    widened_network.set_capacity(road_id, original_capacity + 800)
-
-# Calculate maximum flow after widening
-    widened_result = edmonds_karp(widened_network, source, sink)
-
-    gain = widened_result.value - baseline_flow
-
-    print("\nRoad tested:", road_id)
-    print("Original road capacity:", original_capacity)
-    print("New road capacity:", original_capacity + 800)
-    print("Maximum flow after widening:", widened_result.value)
-    print("Capacity gained:", gain)
-
 # Test widening every road by 800 cars/hour
     gains = widening_gains(
         network,
