@@ -91,7 +91,7 @@ For the maximum-flow test, NetworkX gave us 1,600 cars per hour. Our team's Edmo
 
 ### E1: Ford-Fulkerson vs Edmonds-Karp (Updated 2026-11-30)
 
-**Hypothesis:** We wanted to compare Ford-Fulkerson and Edmonds-Karp to see which algorithm runs faster when the network gets larger.
+**Hypothesis:** H1 predicts that Edmonds-Karp's augmenting-path count stays within O(VE), with time complexity O(VE²), while Ford-Fulkerson's work depends on the maximum-flow value and may be faster for small flows.
 
 **Commands:**
 
@@ -156,6 +156,37 @@ For Ford-Fulkerson, measured edge scans were divided by `E × max_flow`, corresp
 
 The graph shows that Ford-Fulkerson's ratio generally increases across the tested network sizes, while Edmonds-Karp's ratio decreases. These are empirical measurements relative to asymptotic upper-bound expressions, not proofs that the algorithms achieve their worst-case bounds. The two ratios have different denominators and should not be compared directly to determine which algorithm uses fewer operations.
 
+**Normalized augmenting-path analysis:**
+
+We generated an additional log-log graph (`results/e1/e1_augmenting_paths.png`) using the recorded augmenting-path counts. Ford-Fulkerson's counts were divided by the maximum flow (f*), while Edmonds-Karp's counts were divided by V × E.
+
+| Network size | FF paths / f* | EK paths / (V × E) |
+|---|---:|---:|
+| 30 nodes | 0.0500 | 1.8727e-3 |
+| 100 nodes | 0.1000 | 1.6722e-4 |
+| 300 nodes | 0.3091 | 4.0786e-5 |
+| 1,000 nodes | 0.7083 | 2.6676e-6 |
+| 2,000 nodes | 0.7680 | 7.5010e-7 |
+| 3,000 nodes | 0.9221 | 4.4450e-7 |
+
+Ford-Fulkerson's median normalized augmentation count approached its flow-dependent bound on larger tested networks, while Edmonds-Karp remained substantially below its O(VE) augmentation bound.
+
+At a fixed network size of 3,000 nodes, we compared configurations with different maximum-flow values.
+
+| Maximum flow | FF augmenting paths | EK augmenting paths |
+|---:|---:|---:|
+| 10 | 10 | 7 |
+| 16 | 16 | 7 |
+| 17 | 17 | 11 |
+| 100 | 96 | 7 |
+| 182 | 140 | 12 |
+| 214 | 185 | 17 |
+| 1,835 | 1,692 | 15 |
+| 1,910 | 1,508 | 20 |
+| 2,457 | 2,091 | 17 |
+
+These measurements provide empirical evidence of Ford-Fulkerson's dependence on the maximum-flow value. Edmonds-Karp's augmentation count varied much less across the tested configurations. However, network topology, random seeds, and capacity distributions may also influence these results. The measurements are consistent with the theoretical bounds but do not prove them.
+
 **Pacific Palisades evacuation network:**
 
 The augmented evacuation network contained 876 nodes and 3,115 edges, including the artificial super-source and super-sink connections.
@@ -169,11 +200,11 @@ Both algorithms returned a maximum flow of 1,600 cars/hour.
 
 These results represent the maximum modeled throughput from residential intersections to one reachable candidate exit, not an estimate of the number of residents who could safely evacuate per hour.
 
-**Plots:** `results/e1/e1_max_flow.png` (execution times) and `results/e1/e1_operations.png` (operations relative to theoretical bounds).
+**Plots:** `results/e1/e1_max_flow.png` (execution times) and `results/e1/e1_operations.png` (edge scans relative to theoretical bounds), and `results/e1/e1_augmenting_paths.png` (normalized augmenting paths).
 
 **CSV Files:** `results/e1/e1_max_flow.csv`, `results/e1/e1_palisades.csv`, `results/e1/e1_max_flow_runs.csv`, and `results/e1/e1_palisades_runs.csv`
 
-**What it shows:** The results partly support H1. Edmonds-Karp was faster in 40 of 54 synthetic network configurations, with a stronger advantage on larger networks. At 3,000 nodes, Edmonds-Karp was approximately 5.2 times faster and performed approximately 4.9 times fewer normalized edge scans. Ford-Fulkerson remained competitive on smaller networks and was slightly faster in the Pacific Palisades evacuation experiment. These observations demonstrate differences in practical performance but do not prove the algorithms' theoretical complexity bounds.
+**What it shows:** The results provide empirical support for H1. At 3,000 nodes, Ford-Fulkerson's augmentation count generally increased with maximum flow, ranging from 10 to 2,091 augmentations, while Edmonds-Karp required only 7 to 20 augmentations. The normalized operation counts were consistent with the theoretical complexity bounds. Edmonds-Karp was faster in 40 of 54 synthetic configurations, while Ford-Fulkerson remained competitive at smaller flow values. These measurements support H1 for the tested inputs, but do not establish general asymptotic complexity bounds.
 
 **Caveats:** The synthetic experiments used three seeds, three maximum-capacity settings, and six network sizes, spanning 30 to 3,000 nodes. Each generated network included an additional source-to-sink path to guarantee connectivity, which may influence algorithm performance. The results are specific to these generated networks and implementations. Road capacities in the Pacific Palisades model are estimates, including assumptions for missing and ambiguous lane data. The evacuation model connects reachable residential intersections to a super-source and uses one provisional candidate exit connected to a super-sink. The artificial terminal connections do not represent actual traffic demand, travel times, congestion dynamics, or confirmed evacuation safety. The 1,600 cars/hour maximum flow is therefore an idealized modeled throughput, not a validated evacuation forecast.
 

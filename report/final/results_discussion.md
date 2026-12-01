@@ -29,15 +29,23 @@ We also recorded normalized edge scans, calculated by dividing edges scanned by 
 
 On the Pacific Palisades evacuation network, both algorithms calculated a maximum flow of 1,600 cars/hour. Ford-Fulkerson had a median execution time of 1.0188 ms, while Edmonds-Karp had a median of 1.4002 ms.
 
-These results partly support H1. Edmonds-Karp generally performed better on larger synthetic networks, but Ford-Fulkerson remained competitive on smaller networks and was slightly faster in the Pacific Palisades experiment. The results demonstrate empirical performance differences rather than proving theoretical complexity bounds.
+These results partly support H1. Edmonds-Karp generally performed better on larger synthetic networks, while Ford-Fulkerson remained competitive at smaller flow values and was slightly faster in the Pacific Palisades experiment.
 
 We also compared measured edge scans against theoretical complexity bounds using a second log-log graph. For Ford-Fulkerson, we divided edge scans by `E × max_flow`, based on its O(E|f*|) upper bound for integer capacities. For Edmonds-Karp, we divided edge scans by `V × E²`, based on its O(VE²) upper bound.
 
 Ford-Fulkerson's normalized ratio generally increased with network size, while Edmonds-Karp's ratio decreased. These measurements provide an empirical comparison with theoretical upper-bound expressions, not proof of worst-case complexity. Because the denominators differ, the ratios should not be compared directly to determine which algorithm performs fewer operations.
 
+We also examined augmenting-path counts relative to the theoretical bounds. For Ford-Fulkerson, we divided the number of augmenting paths by the maximum flow (f*). For Edmonds-Karp, we divided the number of augmenting paths by V × E.
+
+Ford-Fulkerson's median normalized augmentation count increased from 0.0500 at 30 nodes to 0.9221 at 3,000 nodes. Edmonds-Karp remained substantially below its theoretical O(VE) augmentation bound across the tested network sizes.
+
+At 3,000 nodes, Ford-Fulkerson required between 10 and 2,091 augmentations across configurations with different maximum-flow values, while Edmonds-Karp required between 7 and 20. These results provide empirical evidence consistent with Ford-Fulkerson's flow-dependent complexity. However, differences in network topology, seeds, and capacity distributions may also influence the results. The experiments support H1 for the tested inputs but do not prove general theoretical complexity bounds.
+
 **Figure 1:** `results/e1/e1_max_flow.png` — Execution-time comparison.
 
 **Figure 2:** `results/e1/e1_operations.png` — Edge scans normalized against theoretical complexity bounds.
+
+**Additional E1 figure:** `results/e1/e1_augmenting_paths.png` — Augmenting paths normalized against theoretical bounds.
 
 ## E2: Road Closure Analysis
 

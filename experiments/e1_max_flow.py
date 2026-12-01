@@ -255,6 +255,11 @@ def main():
         check=True
     )
 
+    subprocess.run(
+        [sys.executable, "experiments/plot_e1_augmenting_paths.py"],
+        check=True
+    )
+
 
 if __name__ == "__main__":
     main()
