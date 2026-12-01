@@ -3,6 +3,7 @@ from pathlib import Path
 
 import networkx as nx
 import osmnx as ox
+from road_capacity import assign_capacity
 
 # Location we want to study
 place = "Pacific Palisades, Los Angeles, California, USA"
@@ -107,46 +108,6 @@ missing_percentage = (
 ) * 100
 
 print("Missing percentage:", round(missing_percentage, 2), "%")
-
-# Temporary capacity model for testing
-TEST_CAPACITY_PER_LANE = 800
-
-def estimate_capacity(lanes_per_direction):
-    return lanes_per_direction * TEST_CAPACITY_PER_LANE
-
-
-print("\nCAPACITY TEST")
-print("1 lane:", estimate_capacity(1), "cars/hour")
-print("2 lanes:", estimate_capacity(2), "cars/hour")
-print("3 lanes:", estimate_capacity(3), "cars/hour")
-
-# Estimate capacity for a directed road edge
-def assign_capacity(data):
-    lanes = data.get("lanes")
-    oneway = data.get("oneway", False)
-
-    # Use a temporary default if lane data is missing
-    if lanes is None:
-        total_lanes = 2 if not oneway else 1
-
-    elif isinstance(lanes, str) and lanes.isdigit():
-        total_lanes = int(lanes)
-
-    elif isinstance(lanes, int):
-        total_lanes = lanes
-
-    else:
-        # Ambiguous values will need separate handling
-        total_lanes = 2 if not oneway else 1
-
-    # Estimate lanes available in each direction
-    if oneway:
-        directional_lanes = total_lanes
-    else:
-        directional_lanes = max(1, total_lanes // 2)
-
-    return estimate_capacity(directional_lanes)
-
 
 print("\nROAD CAPACITY FUNCTION TEST")
 
