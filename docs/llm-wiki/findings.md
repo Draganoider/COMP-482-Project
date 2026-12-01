@@ -353,6 +353,35 @@ The baseline model assumes 800 vehicles/hour per directional
 lane. This is a provisional modeling assumption, not a
 field-calibrated Highway Capacity Manual (HCM) estimate.
 
+#### Missing Lane-Count Defaults
+
+The baseline uses the same fallback lane-count rule for every
+OpenStreetMap road classification, rather than assigning
+different defaults by road type.
+
+| Road type | Missing-lane default |
+| --- | --- |
+| Residential | 1 lane if one-way; 2 total lanes if two-way |
+| Tertiary and tertiary links | Same rule |
+| Secondary and secondary links | Same rule |
+| Primary | Same rule |
+| Trunk and trunk links | Same rule |
+| Unclassified | Same rule |
+
+For two-way roads, the model assumes an equal lane split
+between directions, with at least one lane per direction.
+
+The baseline also uses these defaults when lane information
+is ambiguous or cannot be parsed.
+
+Every estimated directional lane receives a capacity of
+800 vehicles/hour, regardless of road type.
+
+This value is an explicit simplification for the algorithms
+experiments. It is not attributed to a specific HCM edition
+or table. FHWA references provide engineering context,
+not validation of the 800-vehicle assumption.
+
 A lane-data audit of 2,303 directed road edges found:
 - 1,124 edges with a single reported lane count
 - 74 edges with multiple lane-count values
