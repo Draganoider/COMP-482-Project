@@ -78,7 +78,6 @@ def run_synthetic_experiments():
     )
 
     print("\nSMALL NETWORK TEST")
-    print("Baseline maximum flow:", edmonds_karp(small_network, 0, 2).value)
     print("Widening gains:", small_gains)
 
 # Synthetic network with one bottleneck
@@ -96,7 +95,6 @@ def run_synthetic_experiments():
     )
 
     print("\nSINGLE BOTTLENECK TEST")
-    print("Baseline maximum flow:", edmonds_karp(bottleneck_network, 0, 2).value)
     print("Widening gains:", bottleneck_gains)
 
     return small_network, small_gains, bottleneck_network, bottleneck_gains
@@ -125,6 +123,7 @@ def main():
     print("Best roads in minimum cut:", len(cut_roads.intersection(best_roads)))
 
 # Compare minimum cut and widening on synthetic networks
+    synthetic_results = []
     for name, test_network, test_gains in [
         ("Equal bottlenecks", small_network, small_gains),
         ("Single bottleneck", bottleneck_network, bottleneck_gains)
@@ -135,6 +134,7 @@ def main():
 
         result = edmonds_karp(test_copy, 0, 2)
         test_cut = min_cut(test_copy, result, 0)
+        synthetic_results.append((name, result, test_cut, test_gains))
 
         best_gain = max(test_gains.values())
 
@@ -186,15 +186,7 @@ def main():
             "in_min_cut"
         ])
 
-        for name, test_network, test_gains in [
-            ("Equal bottlenecks", small_network, small_gains),
-            ("Single bottleneck", bottleneck_network, bottleneck_gains)
-        ]:
-            test_copy = test_network.copy()
-            test_copy.reset_flow()
-
-            result = edmonds_karp(test_copy, 0, 2)
-            test_cut = min_cut(test_copy, result, 0)
+        for name, result, test_cut, test_gains in synthetic_results:
 
             for road_id, gain in test_gains.items():
                 writer.writerow([
