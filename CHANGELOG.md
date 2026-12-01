@@ -61,7 +61,8 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
 
 ### Changed
 
-- **experiments:** expanded E1 benchmarking to 45 synthetic network configurations with five network sizes, three random seeds, three capacity settings, and five repetitions per algorithm. Added normalized edge-scan measurements. @JuanRazoCS1
+
+- **experiments:** expanded E1 benchmarking to 54 synthetic network configurations spanning six network sizes (30–3,000 nodes), three random seeds, three capacity settings, and five repetitions per algorithm, totaling 540 algorithm executions. Added normalized edge-scan measurements. @JuanRazoCS1
 - **experiments:** updated E1–E3 to use the shared evacuation model, regenerated experiment results, and documented road-capacity assumptions. @JuanRazoCS1
 - **docs:** updated `docs/plan.md`, `AGENTS.md`, `experiments/README.md`, and `docs/llm-wiki/findings.md` to reflect the revised evacuation model and verified results. @JuanRazoCS1
 - **report:** revised the Results and Discussion draft using the expanded benchmarks and updated E2/E3 results. @JuanRazoCS1

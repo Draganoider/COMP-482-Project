@@ -2,7 +2,7 @@
 
 ## Dataset
 
-We used road-network data from OpenStreetMap through OSMnx to study a 3 km area around Pacific Palisades, California. The original network contained 874 nodes and 2,303 directed road edges. We estimated road capacity using 800 cars per hour per directional lane. Since 1,105 road edges did not include lane information, we used estimated lane counts for those roads.
+We used road-network data from OpenStreetMap through OSMnx to study a 3 km area around Pacific Palisades, California. We preserved the processed road network in `data/palisades_roads_snapshot.graphml` so the experiments can be reproduced using the same network topology and estimated road capacities. The original network contained 874 nodes and 2,303 directed road edges. We estimated road capacity using 800 cars per hour per directional lane. Since 1,105 road edges did not include lane information, we used estimated lane counts for those roads.
 
 We identified 813 possible starting nodes near residential roads. Of those, 811 could reach our selected candidate exit on Palisades Drive. We connected these residential starting nodes to an artificial super-source and the candidate exit to an artificial super-sink. The resulting evacuation network contained 876 nodes and 3,115 edges.
 
@@ -10,23 +10,24 @@ We used this same augmented evacuation network for E1, E2, and E3. The selected 
 
 ## E1: Algorithm Performance
 
-We compared Ford-Fulkerson and Edmonds-Karp using synthetic networks with 30, 100, 300, 1,000, and 2,000 nodes. For each network size, we tested three random seeds (42, 43, and 44) and three maximum-capacity settings (10, 100, and 1,000). Each algorithm was run five times per configuration, giving us 45 configurations and 450 individual algorithm runs.
+We compared Ford-Fulkerson and Edmonds-Karp using synthetic networks with 30, 100, 300, 1,000, 2,000, and 3,000 nodes, spanning two orders of magnitude. For each network size, we tested three random seeds (42, 43, and 44) and three maximum-capacity settings (10, 100, and 1,000). Each algorithm was run five times per configuration, giving us 54 configurations and 540 individual algorithm runs.
 
-The table shows the median execution times across the nine configurations for each network size.
+The table shows the median of the nine configuration-level median execution times for each network size.
 
 | Network | Ford-Fulkerson (ms) | Edmonds-Karp (ms) |
 |---|---:|---:|
-| 30 nodes | 0.0495 | 0.0524 |
-| 100 nodes | 0.2133 | 0.2771 |
-| 300 nodes | 2.3821 | 1.1082 |
-| 1,000 nodes | 21.9438 | 4.2727 |
-| 2,000 nodes | 48.1087 | 8.9518 |
+| 30 nodes | 0.0522 | 0.0543 |
+| 100 nodes | 0.2084 | 0.2593 |
+| 300 nodes | 2.4509 | 1.1301 |
+| 1,000 nodes | 24.3949 | 4.4329 |
+| 2,000 nodes | 46.8295 | 9.0220 |
+| 3,000 nodes | 89.4321 | 17.5339 |
 
-Both algorithms returned identical maximum-flow values for each configuration. Edmonds-Karp was faster in 32 of the 45 configurations, with a stronger advantage on larger networks.
+Both algorithms returned identical maximum-flow values for each configuration. Edmonds-Karp was faster in 40 of the 54 configurations, with a stronger advantage on larger networks.
 
-We also recorded normalized edge scans to compare algorithmic work across network sizes. At 2,000 nodes, Ford-Fulkerson had a median of 70.16 normalized edge scans, compared with 15.19 for Edmonds-Karp. This was approximately 4.6 times fewer scans for Edmonds-Karp.
+We also recorded normalized edge scans, calculated by dividing edges scanned by the number of network edges. At 3,000 nodes, Ford-Fulkerson had a median of 94.44 normalized edge scans, compared with 19.19 for Edmonds-Karp. This represents approximately 4.9 times fewer normalized edge scans for Edmonds-Karp. At this network size, Edmonds-Karp was also approximately 5.1 times faster based on the median execution times.
 
-On the Pacific Palisades evacuation network, both algorithms calculated a maximum flow of 1,600 cars/hour. Ford-Fulkerson had a median execution time of 1.2689 ms, while Edmonds-Karp had a median of 1.4833 ms.
+On the Pacific Palisades evacuation network, both algorithms calculated a maximum flow of 1,600 cars/hour. Ford-Fulkerson had a median execution time of 1.0755 ms, while Edmonds-Karp had a median of 1.4536 ms.
 
 These results partly support H1. Edmonds-Karp generally performed better on larger synthetic networks, but Ford-Fulkerson remained competitive on smaller networks and was slightly faster in the Pacific Palisades experiment. The results demonstrate empirical performance differences rather than proving theoretical complexity bounds.
 
@@ -75,11 +76,13 @@ These results support H3 by demonstrating that widening a road in the original m
 
 ## Strengths and Limitations
 
-One strength of our experiments is that we tested the algorithms on both synthetic networks and real geographic road-network data. Our expanded synthetic benchmarks used five network sizes, three random seeds, and three capacity settings, which allowed us to compare performance under different conditions. We also tested all 2,303 physical directed roads individually for closures and widening.
+One strength of our experiments is that we tested the algorithms on both synthetic networks and real geographic road-network data. Our expanded synthetic benchmarks used six network sizes spanning two orders of magnitude, three random seeds, and three capacity settings, which allowed us to compare performance under different conditions. We also tested all 2,303 physical directed roads individually for closures and widening.
 
 Another strength is that E1, E2, and E3 used the same augmented evacuation network. Instead of selecting only one road intersection as the source, we connected 811 reachable residential starting nodes to an artificial super-source and one provisional candidate exit to a super-sink.
 
-However, our model has several limitations. Road capacities were estimated rather than measured, and 1,105 road edges were missing lane information. Our selected exit on Palisades Drive has not been independently verified as a safe evacuation destination. The artificial super-source connections allow flow from residential intersections without modeling actual household demand or vehicle availability.
+However, our model has several limitations. Road capacities were estimated rather than measured, with 1,105 road edges missing lane information and 74 containing ambiguous list-valued lane counts. We used a simplified capacity assumption of 800 cars/hour per directional lane rather than a road-type-specific traffic-capacity model.
+
+Our selected exit on Palisades Drive has not been independently verified as a safe evacuation destination. The artificial super-source connections allow flow from residential intersections without modeling actual household demand or vehicle availability.
 
 The model also does not account for traffic signals, intersection delays, travel times, traffic queues, shelter capacity, or changing wildfire conditions. Closing one directed road edge is not necessarily equivalent to closing an entire physical street, and we did not evaluate simultaneous road closures or combinations of road widenings.
 

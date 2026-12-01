@@ -14,7 +14,7 @@ from evac.generators import random_network
 
 # Different network sizes
 def run_synthetic_experiments():
-    sizes = [30, 100, 300, 1000, 2000]
+    sizes = [30, 100, 300, 1000, 2000, 3000]
     seeds = [42, 43, 44]
     capacities = [10, 100, 1000]
 
