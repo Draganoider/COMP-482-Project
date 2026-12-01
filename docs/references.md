@@ -39,3 +39,4 @@ and how to get it, so the download script and this page agree.
 | [NetworkX](https://networkx.org/) | ≥ 3.2 | BSD-3-Clause | Reference max flow in tests, to check our own implementations. Never used in `src/` |
 | [OSMnx](https://osmnx.readthedocs.io/) | >=2.0,<3 (tested with 2.1.2) | MIT | Downloading, processing, and loading the Pacific Palisades road network in `experiments/` |
 | [Matplotlib](https://matplotlib.org/) | >=3.8,<4 (tested with 3.11.2) | Matplotlib License | Generating performance and experiment result graphs in `experiments/` |
+| [scikit-learn](https://scikit-learn.org/) | >=1.4,<2 (tested with 1.9.1) | BSD-3-Clause | Supports OSMnx nearest-node searches during road-network processing |
