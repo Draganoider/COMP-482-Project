@@ -25,8 +25,8 @@ and how to get it, so the download script and this page agree.
 | Source | Used for |
 |---|---|
 | Borgwardt, S. et al. (2024). *Evacuation Planning on Time-Expanded Networks with Integrated Wildfire Information*. [arXiv:2410.14500](https://arxiv.org/abs/2410.14500) | Related work: wildfire evacuation as max flow on a time-expanded network (layer 2). Cited in the proposal |
-| Transportation Research Board. *Highway Capacity Manual* | Road capacities in cars per hour from lanes and road type (plan D10). Cited in the proposal; the edition is still to note |
-| Fox LA report on the cars abandoned during the January 2025 Palisades fire evacuation | The proposal's motivation. Cited in the proposal; the article's URL and date are still to add |
+| Transportation Research Board. *Highway Capacity Manual* | Traffic-capacity methodology referenced in the project proposal (plan D10). The implemented baseline uses an illustrative 800-cars/hour-per-directional-lane assumption, and the road-type sensitivity multipliers are not HCM-calibrated. The HCM edition and relevant methodology still require verification. |
+| FOX 11 Digital Team. (2025, January 7). [*Palisades fire chaos: Abandoned cars and traffic gridlock caught on video*](https://www.foxla.com/news/palisades-fire-abandoned-cars). FOX 11 Los Angeles. | Documents abandoned vehicles and severe traffic congestion during the January 2025 Palisades fire evacuation; cited as motivation in the project proposal. |
 
 ## External code and libraries
 
