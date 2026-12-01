@@ -100,5 +100,5 @@ old one instead of editing it.
 | Q7 | Are slides or a presentation required, or optional? | Project Lead, instructor | |
 | Q8 | Where do we write the proposal and report together (Google Docs, Overleaf, Word)? | Report and Presentation Lead | The proposal was written in Google Docs. The report: not yet decided |
 | Q9 | Network flow is taught last in the course. Who reads Kleinberg and Tardos chapter 7 first, and when? | Algorithms Lead | |
-| Q10 | Where are the homes, and how many cars does each send? The proposal suggests US Census data and leaves the rest to the team | Experiments Lead, team | |
+| Q10 | Where are the homes, and how many cars does each send? The proposal suggests US Census data and leaves the rest to the team | Experiments Lead, team | For Layer 1, intersections connected to residential roads represent potential evacuation origins. Of 813 candidates, 811 can reach the selected provisional exit. They connect to a super-source using non-limiting edges. Individual household counts and vehicle demand are not modeled; those require additional data. Implemented in the shared evacuation-network loader (D13). |
 | Q11 | The proposal gives every milestone after it "done by 10/30/2026", before the proposal itself was due. What are the real dates? | Project Lead | |
