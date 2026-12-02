@@ -264,6 +264,7 @@ function setView(view) {
   document.getElementById("view-rate").hidden = view !== "rate";
   document.getElementById("view-time").hidden = view !== "time";
   document.getElementById("timebar").hidden = view !== "time";
+  document.getElementById("tl-top").hidden = view !== "time";
   if (view === "time") Timeline.show();
 }
 
