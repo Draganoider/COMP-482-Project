@@ -81,6 +81,7 @@ E1's times change from machine to machine.
 | Exit-Corridor Sensitivity | Evaluates Palisades Drive corridor capacities | `python experiments/exit_corridor_sensitivity.py` | `results/exit_corridor_sensitivity.csv` | seconds |
 | Outbound-Capacity Sensitivity | Evaluates limited discharge at boundary exits | `python experiments/outbound_capacity_sensitivity.py` | `results/outbound_capacity_sensitivity.csv` | seconds |
 | Map App Data | Decomposes the baseline max flow into home-to-exit routes and exports roads, flows, the minimum cut and the routes for the map app | `python experiments/export_app_data.py` | `results/app/network.json` | seconds |
+| Map App Timeline | E4's time-expanded max flow, step by step, for no fire and two fires, each solved by Ford-Fulkerson and Edmonds-Karp: cars on each road, cars waiting at each intersection, the time-expanded minimum cut, timed car routes and the fire, for the map's time view | `python experiments/export_app_timeline.py` | `results/app/timeline_*.json` (six files) and `results/app/timelines.json` | 1 min (not from the fresh-clone run) |
 
 Times are from one fresh-clone run on a Windows 11 laptop (the 2026-12-02 entry in
 [findings.md](docs/llm-wiki/findings.md)); expect the same order of magnitude elsewhere.
@@ -108,7 +109,9 @@ and limitations.
 ## The map app
 
 Layer 3: a map of the max flow on the real network, with roads coloured by flow, the min-cut
-roads highlighted and cars moving along the decomposed routes. It only shows what `src/evac/`
+roads highlighted and cars moving along the decomposed routes; and, in its second view, the
+evacuation over time on layer 2's time-expanded network, with cars leaving the homes, queues at
+intersections, full roads and E4's fires, on a time slider. It only shows what `src/evac/`
 computes. One command, after `pip install -e ".[app]"`:
 
 ```bash

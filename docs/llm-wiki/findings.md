@@ -46,6 +46,67 @@ evaluation plan. Whoever answers one moves it into a dated entry under Results.
 ---
 ## Results
 
+### The evacuation over time on the map: schedules, queues and the time-expanded cut (2026-12-02)
+
+**Hypothesis:** none; what layer 2's time-expanded max flow looks like step by step, for the map
+app's time view (issue #47).
+
+**Command:** `python experiments/export_app_timeline.py` (57 s wall time in one full run; each
+max flow took 4.1 to 10.0 s over three runs).
+
+**Commit:** branch `claude/map-animation-05c3b3` off `17269f1`, with this pull request's
+`export_app_timeline.py` and `TimeExpanded.road_copy_of`. **Machine:** AMD64 Family 26 Model 36
+(AuthenticAMD), Windows 11 (10.0.26300), Python 3.14.3; other programs running. Times are single
+runs, for orientation only.
+
+**Inputs:** E4's model exactly (the script imports E4's functions): the committed snapshot, 785
+homes, 33 shelters, 45 s steps, a 24-minute horizon (32 steps, D16), 10 cars per home (D17),
+E4's fires `east` in calm air and `west` under the Santa Ana wind. Each scenario solved with our
+Ford-Fulkerson and our Edmonds-Karp, decomposed by `decompose_flow`, cut by `min_cut`.
+Deterministic: two full reruns wrote byte-identical files.
+
+**Result:**
+
+| Scenario | Solver | Cars out by 24 min | Out by 6 / 12 / 18 min in this schedule | Most cars held at intersections in one step (of which blocked) | Car-steps held (blocked) |
+|---|---|---|---|---|---|
+| No fire | Ford-Fulkerson | 4,000 | 660 / 1,090 / 1,760 | 1,440 (310 at most) | 28,560 (6,370) |
+| No fire | Edmonds-Karp | 4,000 | 1,840 / 2,660 / 3,370 | 90 (80) | 340 (300) |
+| East, calm | Ford-Fulkerson | 3,970 | 630 / 1,160 / 2,030 | 1,370 (390 at most) | 24,860 (6,530) |
+| East, calm | Edmonds-Karp | 3,970 | 1,810 / 2,630 / 3,340 | 90 (80) | 340 (300) |
+| West, Santa Ana | Ford-Fulkerson | 3,400 | 630 / 1,000 / 1,460 | 1,210 (270 at most) | 25,940 (4,710) |
+| West, Santa Ana | Edmonds-Karp | 3,400 | 1,840 / 2,530 / 3,000 | 70 (70) | 290 (270) |
+
+"Blocked" means the car's next road could take no more cars at that step (its road copy was full,
+or the fire had closed it). For comparison, E4's own max flows at those shorter horizons
+(`results/e4/e4_fire_cost.csv`, 10 per home) are 1,860 / 2,670 / 3,370 with no fire, 1,830 /
+2,640 / 3,340 for east calm and 1,860 / 2,540 / 3,000 for west Santa Ana.
+
+| Scenario | Time-expanded minimum cut | Road copies on it | Roads they belong to | Homes whose supply edge is on it |
+|---|---|---|---|---|
+| No fire | 4,000 | 181 | 10 | 219 |
+| East, calm | 3,970 | 181 | 10 | 216 |
+| West, Santa Ana | 3,400 | 142 | 11 | 198 |
+
+Both solvers give the same cut in every scenario (the tests check it). Every scenario's flow
+decomposes into 10-car routes, one per home that sends cars (400, 397 and 340 homes), with no
+cycles. The six files are 221 to 324 KB.
+
+**What it shows:** a max flow on the time-expanded network fixes how many cars get out by the
+horizon, not when: the two solvers reach the same count with very different schedules.
+Ford-Fulkerson's depth-first paths hold cars at intersections for many steps although the road
+ahead has room (three-quarters or more of its held car-steps), so its holdover flow is mostly slack, not
+queueing. Edmonds-Karp's shortest augmenting paths use few holdover edges, so its cars leave and
+drive at once, and its 24-minute schedule comes within 20 cars of E4's separately solved maximum
+at 6, 12 and 18 minutes (equal at 18 minutes in all three scenarios). The minimum cut, which is
+the same for every max flow, is the robust bottleneck: 10 roads (11 with the western fire)
+carry every road copy on it, and the rest of the cut is homes that get all their cars out.
+
+**Caveats:** one machine; each solve timed once per run. The schedules are two particular max
+flows; an earliest-arrival flow (one that maximises the cars out at every step at once) is not
+computed, so "within 20 cars" is an observation about these inputs, not a property of
+Edmonds-Karp. Queues depend on D16's rounding of travel times up to whole steps and on D17's
+assumed 10 cars per home.
+
 ### E4: How much the fire costs, against layer 1's rate × time (2026-12-02)
 
 **Hypothesis:** H4. With no fire, the cars out within *T* never exceed layer 1's rate × *T* or the
