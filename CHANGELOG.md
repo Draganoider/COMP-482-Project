@@ -22,6 +22,8 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
 ### Added
 
 - **experiments:** added `experiments/evacuation_network.py`, a shared residential-to-exit evacuation-network builder used by E1–E3. The model connects 811 reachable residential starting nodes to one provisional candidate exit using artificial super-terminals. @JuanRazoCS1
+- **experiments:** added outbound boundary-capacity sensitivity analysis using preserved outbound road connections. @JuanRazoCS1
+- **tests:** added eight regression tests covering boundary-crossing detection, multiple-exit network construction, signalized exits, and the committed road-network snapshot. @JuanRazoCS1
 - **tests:** added automated tests for evacuation-network construction, reachable residential origins, missing exits, and unreachable residential nodes. @JuanRazoCS1
 - **docs:** `analysis/problem.md`, the precise problem for layer 1 (issue #14): the input
   network, flows and cuts in Kleinberg and Tardos notation, what counts as a correct answer, why
@@ -61,7 +63,7 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
 
 ### Changed
 
-
+- **experiments:** expanded the Pacific Palisades evacuation model from one provisional exit to 33 boundary exit nodes identified through 47 outbound connections. Reran E1–E3 and sensitivity experiments, reevaluated H2 and H3, and updated the documentation and final report. @JuanRazoCS1
 - **experiments:** expanded E1 benchmarking to 54 synthetic network configurations spanning six network sizes (30–3,000 nodes), three random seeds, three capacity settings, and five repetitions per algorithm, totaling 540 algorithm executions. Added normalized edge-scan measurements. @JuanRazoCS1
 - **experiments:** updated E1–E3 to use the shared evacuation model, regenerated experiment results, and documented road-capacity assumptions. @JuanRazoCS1
 - **docs:** updated `docs/plan.md`, `AGENTS.md`, `experiments/README.md`, and `docs/llm-wiki/findings.md` to reflect the revised evacuation model and verified results. @JuanRazoCS1
