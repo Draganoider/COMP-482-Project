@@ -60,6 +60,14 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
   extract-mins and decrease-keys), a cosine wind model for spread times, and each road's closing
   time from the cells its geometry passes through. Tested against Bellman-Ford on 300 random grids
   and winds; drafted `analysis/fire-spread.md` for the Algorithms Lead to check. @Draganoider
+- **algorithms:** the time-expanded network in `src/evac/time_expanded.py` (issue #32, layer 2):
+  one copy of the road network per time step as a `FlowNetwork`, travel times in whole steps
+  from road length and speed, holdover edges, roads and intersections dropped once the fire
+  reaches them, optional supplies per home, and pruning of nodes no car can use; solved by our own
+  Ford-Fulkerson or Edmonds-Karp. Tested against NetworkX on the same expanded networks, with the
+  hand-checked case and H4's no-fire bound; drafted `analysis/time-expanded.md`, and credited Ford
+  and Fulkerson's temporally repeated flows and Borgwardt et al. in `docs/references.md`.
+  @Draganoider
 - **report:** drafted the Results and Discussion section for the final report,
   covering the Pacific Palisades dataset, E1 algorithm comparisons, E2 road
   closures, E3 road widening, hypotheses H1–H3, and model limitations.
