@@ -55,6 +55,11 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
   `src/evac/what_ifs.py`, using independent network copies and maximum-flow re-solves. Added
   input validation, hand-checked H2 and H3 examples, tests with Ford-Fulkerson and Edmonds-Karp,
   and randomized comparisons against NetworkX. @msoemoe18
+- **algorithms:** the fire model in `src/evac/fire.py` (issue #31, layer 2): fire arrival times
+  over a grid of map cells by Dijkstra's algorithm with our own binary heap (counting inserts,
+  extract-mins and decrease-keys), a cosine wind model for spread times, and each road's closing
+  time from the cells its geometry passes through. Tested against Bellman-Ford on 300 random grids
+  and winds; drafted `analysis/fire-spread.md` for the Algorithms Lead to check. @Draganoider
 - **report:** drafted the Results and Discussion section for the final report,
   covering the Pacific Palisades dataset, E1 algorithm comparisons, E2 road
   closures, E3 road widening, hypotheses H1–H3, and model limitations.
