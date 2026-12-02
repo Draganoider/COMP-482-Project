@@ -53,6 +53,19 @@ Every experiment runs with one command and writes its tables and plots to `resul
 | E1: Maximum Flow | Compares Ford-Fulkerson and Edmonds-Karp | `python experiments/e1_max_flow.py` | `results/e1/` |
 | E2: Road Closures | Finds roads that cause the biggest loss in maximum flow when closed | `python experiments/e2_road_closures.py` | `results/e2/` |
 | E3: Road Widening | Compares widening individual roads with minimum-cut predictions | `python experiments/e3_best_road_to_widen.py` | `results/e3/` |
+| Road-Capacity Sensitivity | Compares alternative road-capacity assumptions | `python experiments/capacity_sensitivity.py` | `results/capacity_sensitivity.csv` |
+| Exit-Corridor Sensitivity | Evaluates Palisades Drive corridor capacities | `python experiments/exit_corridor_sensitivity.py` | `results/exit_corridor_sensitivity.csv` |
+| Outbound-Capacity Sensitivity | Evaluates limited discharge at boundary exits | `python experiments/outbound_capacity_sensitivity.py` | `results/outbound_capacity_sensitivity.csv` |
+
+The current evacuation model connects 785 reachable residential origins to 33
+boundary exit nodes identified through 47 outbound road connections. E1–E3
+use the committed road-network snapshot at `data/palisades_roads_snapshot.graphml`.
+
+The study area includes parts of Santa Monica. Road capacities are estimated,
+and boundary exits are not verified safe evacuation destinations.
+
+See [experiments/README.md](experiments/README.md) for methodology, results,
+and limitations.
 
 
 ## Tests
