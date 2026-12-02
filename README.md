@@ -30,33 +30,68 @@ name is missing or wrong.
 
 ## Setup
 
-You need Python 3.11 or newer, Git, and for the shortcuts in the docs the
-[GitHub CLI](https://cli.github.com/) (`gh auth login`).
+You need Python 3.11 or newer (`python --version`), Git, and for the shortcuts in the docs the
+[GitHub CLI](https://cli.github.com/) (`gh auth login`). Plain `git clone` works too if you don't
+have `gh`.
 
-```bash
-gh repo clone Draganoider/COMP-482-Project
+On Windows, in PowerShell:
+
+```powershell
+gh repo clone Draganoider/COMP-482-Project    # or: git clone https://github.com/Draganoider/COMP-482-Project.git
 cd COMP-482-Project
 python -m venv .venv
-.venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
+.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 ```
+
+If `Activate.ps1` fails with *running scripts is disabled on this system*, allow local scripts for
+your user once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then activate again.
+
+On macOS or Linux:
+
+```bash
+gh repo clone Draganoider/COMP-482-Project    # or: git clone https://github.com/Draganoider/COMP-482-Project.git
+cd COMP-482-Project
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+The install pulls in OSMnx, GeoPandas, matplotlib and scikit-learn, so the first one takes a few
+minutes. Activate the environment again in every new terminal before running anything below.
 
 You're on `test`, the default branch, where all work happens. `main` holds what we submitted.
 
 ## Running the experiments
 
-Every experiment runs with one command and writes its tables and plots to `results/`.
+Every experiment runs with one command **from the repository root**, with the environment
+activated, and writes its tables and plots to `results/`. Most scripts use paths relative to the
+root: run from inside `experiments/`, they write a stray `experiments/results/` instead. Inputs
+are fixed (the committed road snapshot, fixed seeds), so a rerun writes the same values; only
+E1's times change from machine to machine.
 
-| Experiment | What it shows | Command | Writes |
-|---|---|---|---|
-| Road Data Download | Downloads OpenStreetMap data for regenerating the network; E1–E3 use the committed snapshot | `python experiments/fetch_roads.py` | `data/raw/palisades_roads.graphml` |
-| E1: Maximum Flow | Compares Ford-Fulkerson and Edmonds-Karp | `python experiments/e1_max_flow.py` | `results/e1/` |
-| E2: Road Closures | Finds roads that cause the biggest loss in maximum flow when closed | `python experiments/e2_road_closures.py` | `results/e2/` |
-| E3: Road Widening | Compares widening individual roads with minimum-cut predictions | `python experiments/e3_best_road_to_widen.py` | `results/e3/` |
-| Road-Capacity Sensitivity | Compares alternative road-capacity assumptions | `python experiments/capacity_sensitivity.py` | `results/capacity_sensitivity.csv` |
-| Exit-Corridor Sensitivity | Evaluates Palisades Drive corridor capacities | `python experiments/exit_corridor_sensitivity.py` | `results/exit_corridor_sensitivity.csv` |
-| Outbound-Capacity Sensitivity | Evaluates limited discharge at boundary exits | `python experiments/outbound_capacity_sensitivity.py` | `results/outbound_capacity_sensitivity.csv` |
-| Map App Data | Decomposes the baseline max flow into home-to-exit routes and exports roads, flows, the minimum cut and the routes for the map app | `python experiments/export_app_data.py` | `results/app/network.json` |
+| Experiment | What it shows | Command | Writes | Time |
+|---|---|---|---|---|
+| Road Data Download | Downloads OpenStreetMap data for regenerating the network; E1–E3 use the committed snapshot | `python experiments/fetch_roads.py` | `data/raw/palisades_roads.graphml` | 9 min |
+| E1: Maximum Flow | Compares Ford-Fulkerson and Edmonds-Karp | `python experiments/e1_max_flow.py` | `results/e1/`: four CSVs and three plots | 4 min |
+| E2: Road Closures | Finds roads that cause the biggest loss in maximum flow when closed | `python experiments/e2_road_closures.py` | `results/e2/`: a CSV and a plot | 4 min |
+| E3: Road Widening | Compares widening individual roads with minimum-cut predictions | `python experiments/e3_best_road_to_widen.py` | `results/e3/`: two CSVs and a plot | 2.5 min |
+| Road-Capacity Sensitivity | Compares alternative road-capacity assumptions | `python experiments/capacity_sensitivity.py` | `results/capacity_sensitivity.csv` | seconds |
+| Exit-Corridor Sensitivity | Evaluates Palisades Drive corridor capacities | `python experiments/exit_corridor_sensitivity.py` | `results/exit_corridor_sensitivity.csv` | seconds |
+| Outbound-Capacity Sensitivity | Evaluates limited discharge at boundary exits | `python experiments/outbound_capacity_sensitivity.py` | `results/outbound_capacity_sensitivity.csv` | seconds |
+| Map App Data | Decomposes the baseline max flow into home-to-exit routes and exports roads, flows, the minimum cut and the routes for the map app | `python experiments/export_app_data.py` | `results/app/network.json` | seconds |
+
+Times are from one fresh-clone run on a Windows 11 laptop (the 2026-12-02 entry in
+[findings.md](docs/llm-wiki/findings.md)); expect the same order of magnitude elsewhere.
+
+- **The road download needs internet** and is the slow one: it downloads the area twice (3 km
+  and 3.5 km around the centre) from the public Overpass server. It never touches the committed
+  snapshot. If the server is busy, point it at another one or give it longer with the
+  `OVERPASS_URL`, `OVERPASS_TIMEOUT` (seconds per request, default 180) and `OVERPASS_DEADLINE`
+  (seconds per download, default 600) environment variables.
+- **On Windows, `git status` shows the result CSVs as modified after a rerun** even when nothing
+  changed: Python's `csv` module writes CRLF line endings, and git stores LF. Check with
+  `git diff --ignore-cr-at-eol`; only E1's timing columns and `e1_max_flow.png` should differ.
 
 The current evacuation model connects 785 reachable residential origins to 33
 boundary exit nodes identified through 47 outbound road connections. E1–E3
@@ -83,10 +118,15 @@ python app/server.py              # opens http://127.0.0.1:8000/
 
 ## Tests
 
+From the repository root, with the environment activated:
+
 ```bash
 pytest          # correctness tests, including brute-force cross-checks
 ruff check .    # style; add --fix to correct most findings
 ```
+
+The whole suite takes under a minute, and the tests need no internet: the road-network tests read
+the committed snapshot in `data/`.
 
 CI runs both on every pull request, plus the repository checks (secrets, large files, broken doc
 links, attribution lines).
@@ -96,14 +136,20 @@ links, attribution lines).
 We use AI coding assistants while working on this project, and say so here rather than in each
 commit. How we use them:
 
-- **Tools:** *to be filled in by each member* (for example Claude Code, GitHub Copilot, ChatGPT).
+- **Tools:** Claude Code and OpenAI Codex (@Draganoider: repository setup, code, documentation,
+  pull request reviews, and the fresh-clone reproducibility check of issue #29). *Other members:
+  add the tools you used and what for.*
 - **What for:** drafting and refactoring code, writing tests, setting up the repository and its
-  documentation, and reviewing pull requests.
+  documentation, rerunning the experiments to check they reproduce, and reviewing pull requests.
 - **What stays ours:** choosing the problem and the algorithms, the correctness proofs and runtime
   analysis, the experiments and every number in the report. Every measured result comes from
   running the code in this repository; none is generated by a model.
 - **Review:** every change, whoever or whatever drafted it, is read and approved by a team member
   before it reaches `main`.
+
+Whether the course's AI policy accepts this disclosure or asks for more (per-assignment statements,
+logs) is still open: question Q4 in the [plan](docs/plan.md#open-questions). This section changes
+when it's answered.
 
 ## Project layout
 
