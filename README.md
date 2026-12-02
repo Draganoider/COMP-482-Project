@@ -142,7 +142,7 @@ commit. How we use them:
 
 - **Tools:** Claude Code and OpenAI Codex (@Draganoider: repository setup, code, documentation,
   pull request reviews, the fresh-clone reproducibility check of issue #29, and the stretch goals:
-  the map app, #36 and #37, and the fire model, #31 to #33). *Other members: add the tools you used
+  the map app, #36, #37 and #47, and the fire model, #31 to #33). *Other members: add the tools you used
   and what for.*
 - **What for:** drafting and refactoring code and tests, setting up the repository and its
   documentation, drafting analysis pages (pseudocode, correctness arguments and running times,
