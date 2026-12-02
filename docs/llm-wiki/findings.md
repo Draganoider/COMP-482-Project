@@ -19,7 +19,7 @@ evaluation plan. Whoever answers one moves it into a dated entry under Results.
 | H1 | Edmonds-Karp's augmenting-path count stays within its O(VE) bound and its time within O(VE²); Ford-Fulkerson's depends on the flow value, so it can win when flows are small | E1 | Partly supported |
 | H2 | Closing a road on a minimum cut always lowers the max flow. Roads on no minimum cut can lower it too (closing one can create a new, smaller cut), so the cut alone can't rank closures and E2 re-solves for every road | E2 | Partly supported |
 | H3 | Widening a min-cut road is not always the best single road to widen: with several minimum cuts it may change nothing, which brute force will show | E3 | Supported |
-| H4 | With no fire, the cars out within *T* never exceed layer 1's rate × *T* or the number of households that can reach a shelter at all, and approach the smaller of the two as *T* grows (Ford and Fulkerson's temporally repeated flows give the exact form, with the routes' travel times). Road closures and a later evacuation order push it lower | E4 | Open |
+| H4 | With no fire, the cars out within *T* never exceed layer 1's rate × *T* or the number of households that can reach a shelter at all, and approach the smaller of the two as *T* grows (Ford and Fulkerson's temporally repeated flows give the exact form, with the routes' travel times). Road closures and a later evacuation order push it lower | E4 | Partly supported (2026-12-02): the bound holds and closures only lower the count; with unlimited cars per home the count approaches rate × *T*, but with 10 per home it reaches only 51% of the households bound by 24 minutes |
 | H5 | The max-flow plan never gets fewer cars out than everyone taking their shortest route, and the gap is largest when one shelter is nearest to most households | E5 | Open |
 
 ---
@@ -45,6 +45,117 @@ evaluation plan. Whoever answers one moves it into a dated entry under Results.
 
 ---
 ## Results
+
+### E4: How much the fire costs, against layer 1's rate × time (2026-12-02)
+
+**Hypothesis:** H4. With no fire, the cars out within *T* never exceed layer 1's rate × *T* or the
+cars at homes that can reach a shelter at all, and approach the smaller of the two as *T* grows;
+road closures push the count lower.
+
+**Command:** `python experiments/e4_fire_cost.py` (about 14 minutes on the machine below).
+
+**Commit:** `81562cb` (the code that ran; the map plot was redrawn afterwards with only its titles
+changed). **Machine:** AMD Ryzen AI 9 HX 370, 31 GB RAM, Windows 11, Python 3.14.3, on mains
+power. Other programs (other development sessions) were running, so the times below are rough.
+
+**Inputs:**
+
+- The committed snapshot `data/palisades_roads_snapshot.graphml` with the baseline capacities,
+  and the 785 homes and 33 shelters of `experiments/evacuation_network.py` (D14). Layer 1's rate,
+  recomputed by the script: **45,600 cars/hour**.
+- **Time step 45 s** (plan D16): every capacity becomes a whole number of cars per step (10, 20,
+  30 or 40), with nothing lost to rounding. **Horizons** *T* = 3, 6, 12, 18 and 24 minutes (4 to
+  32 steps).
+- **Travel times:** length over speed, rounded up to whole steps. The speed is OSM's `maxspeed`
+  where the road has one (852 of 2,303 roads), otherwise an assumed limit by road type: 25 mph
+  residential and unclassified, 30 tertiary, 35 secondary, 40 primary, 45 trunk.
+- **Fire:** a 67 × 70 grid of 100 m cells (4,690 cells) over the roads plus a 500 m margin;
+  still-air spread rate 40 m/min; winds **calm** (strength 0) and **Santa Ana** (strength 0.8,
+  blowing towards the south-west, bearing 225°: 72 m/min downwind, 8 m/min upwind). Ignition
+  points (latitude, longitude): **north** (34.060, −118.530), in the hills just north of the
+  homes; **east** (34.042, −118.500), about 500 m west of the eastern exits; **west** (34.045,
+  −118.550), about 600 m east of the western exits. These are illustrative choices, not
+  calibrated values.
+- **Supply:** unlimited cars at every home, and an assumed 10 cars at each of the 785 homes
+  (7,850 cars; households aren't modelled, plan Q10).
+- Nothing is random, so there are no seeds; a rerun gives the same inputs and the same counts.
+  Each max flow was solved once (Ford-Fulkerson; Edmonds-Karp too on the no-fire networks).
+
+**Result, no fire.** Cars out by *T* (Ford-Fulkerson; Edmonds-Karp gave the same value in all 10
+no-fire runs):
+
+| *T* (min) | Rate × *T* | Cars out, unlimited supply | Ratio | Homes that can reach a shelter by *T* | Their cars (10 each) | Cars out, 10 per home |
+|---|---|---|---|---|---|---|
+| 3 | 2,280 | 2,160 | 0.947 | 126 | 1,260 | 1,120 |
+| 6 | 4,560 | 4,440 | 0.974 | 255 | 2,550 | 1,860 |
+| 12 | 9,120 | 9,000 | 0.987 | 642 | 6,420 | 2,670 |
+| 18 | 13,680 | 13,560 | 0.991 | 780 | 7,800 | 3,370 |
+| 24 | 18,240 | 18,120 | 0.993 | 785 | 7,850 | 4,000 |
+
+**Result, the fire's cost:** cars out with no fire minus cars out with the fire, with unlimited
+supply (in brackets, with 10 cars per home). Roads closed count each direction separately.
+
+| Fire | *T* = 6 | *T* = 12 | *T* = 18 | *T* = 24 | Roads closed by 24 min |
+|---|---|---|---|---|---|
+| north, calm | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 51 |
+| north, Santa Ana | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 198 |
+| east, calm | 0 (30) | 310 (30) | 1,280 (30) | **2,640, 14.6%** (30) | 234 |
+| east, Santa Ana | 0 (50) | 80 (30) | 500 (30) | 1,360 (30) | 420 |
+| west, calm | 0 (0) | 0 (40) | 110 (200) | 470 (430) | 291 |
+| west, Santa Ana | 0 (0) | 110 (130) | 480 (370) | 880 (**600, 15.0%**) | 178 |
+
+At *T* = 3 the only cost was 10 cars, from the eastern fires with 10 cars per home.
+
+**Size and work.** At *T* = 24 min (32 steps) with no fire, the pruned expanded network had 19,505
+nodes and 70,280 edges (without pruning it could have up to 33 × 874 + 2 = 28,844 nodes).
+Ford-Fulkerson found 1,787 augmenting paths in 72.7 s; Edmonds-Karp found 1,808 in 89.5 s.
+Ford-Fulkerson was faster at every horizon, as E1 found on the Palisades network itself. Each
+fire's Dijkstra ran on all 4,690 cells in 21–47 ms, with 4,690 inserts and 4,690 extract-mins,
+and 0 (calm) to 3,834 (west, Santa Ana) decrease-keys: at most 13,214 heap operations, within
+the 10*N* = 46,900 bound of `analysis/fire-spread.md`.
+
+**Travel-time rounding.** Rounding each road up to whole 45 s steps makes each home's shortest
+route to a shelter take a median 3.5 times as long as at the speed limit (90th percentile 5.0
+times): a median of 9.0 minutes in the model against 2.3 minutes, and at most 19.5 against 5.8
+(`results/e4/e4_travel_times.csv`).
+
+**Plots:** `results/e4/e4_cars_out.png` (cars out against *T*, with and without the fire, with
+rate × *T* as a line); `results/e4/e4_fire_maps.png` (each fire's arrival times and the roads it
+closes by 24 minutes). Tables: `results/e4/e4_fire_cost.csv`, `results/e4/e4_fire.csv`,
+`results/e4/e4_road_closing.csv`.
+
+**What it shows: H4 is partly supported.**
+
+- **The bound holds.** In all 80 runs the cars out never exceeded rate × *T* nor, with a supply,
+  the cars at homes that can reach a shelter by *T*. The fire never raised the count.
+- **With unlimited cars per home, the count approaches rate × *T*.** It falls short by exactly
+  120 cars at every horizon, so the ratio rises from 0.947 at 3 minutes to 0.993 at 24. A
+  constant gap is what Ford and Fulkerson's temporally repeated flows predict
+  (`analysis/time-expanded.md` section 4): the cars still on the road at *T*.
+- **With 10 cars per home, it does not approach the smaller bound within 24 minutes.** From 18
+  minutes on, the smaller bound is the 7,800–7,850 cars at homes that can get out, but only
+  4,000 are out by 24 minutes (51%), gaining about 105 cars a minute at the end. Layer 1's rate is
+  carried almost entirely by homes next to the exits (*Flow decomposition of the baseline max
+  flow* below: 40 of 785 homes send flow), so once their cars are out, the rest leave through the
+  interior roads far more slowly than 45,600 an hour. Rate × *T* is a poor guide here, and the
+  households bound isn't reached within the horizons we could solve. Whether it is reached later
+  was not measured.
+- **The fire costs most when it reaches the exits' side of the area.** A calm fire 500 m from the
+  eastern exits cost 2,640 cars by 24 minutes (14.6%) with unlimited supply. The same fire under
+  a Santa Ana wind cost about half as much (1,360), because the wind drives it south-west, away
+  from those exits, even though it closed more roads (420 against 234). The northern fire closed
+  up to 198 roads and cost nothing: those roads lead into the hills, not to an exit. With 10 cars
+  per home the western fires cost the most (600 cars, 15.0%, under the Santa Ana wind): they
+  close the routes interior homes need rather than the exits' own capacity.
+
+**Caveats:**
+
+- Horizons stop at 24 minutes. The max flow's time grows steeply with the horizon (0.03 s at 3
+  minutes, 73 s at 24), and the whole run already takes about 14 minutes.
+- Travel times are 3.5 times too long at the median (see above), which delays the cars of distant
+  homes. It doesn't affect the rate × *T* bound, which comes from capacities alone.
+- The fire parameters, the speeds and the 10 cars per home are assumptions: the counts are model
+  output, not forecasts. One run per configuration, and timings on a machine doing other work.
 
 **December 1, 2026 reproducibility note:** The updated E1-E3
 and sensitivity measurements were generated using the revised

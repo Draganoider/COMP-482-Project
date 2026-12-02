@@ -75,6 +75,11 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
   hand-checked case and H4's no-fire bound; drafted `analysis/time-expanded.md`, and credited Ford
   and Fulkerson's temporally repeated flows and Borgwardt et al. in `docs/references.md`.
   @Draganoider
+- **experiments:** E4 in `experiments/e4_fire_cost.py` (issue #33): cars that reach a shelter by
+  *T* on the Pacific Palisades network, with no fire and with fires from three fixed ignition
+  points under calm and Santa Ana winds, against layer 1's rate × *T* and the homes that can reach
+  a shelter; tables and plots in `results/e4/`, and H4's verdict (partly supported) in
+  `findings.md`. Decision D16 records the 45-second step and the 24-minute horizon. @Draganoider
 - **report:** drafted the Results and Discussion section for the final report,
   covering the Pacific Palisades dataset, E1 algorithm comparisons, E2 road
   closures, E3 road widening, hypotheses H1–H3, and model limitations.
