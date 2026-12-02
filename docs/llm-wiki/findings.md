@@ -77,7 +77,7 @@ power. Other programs (other development sessions) were running, so the times be
   −118.550), about 600 m east of the western exits. These are illustrative choices, not
   calibrated values.
 - **Supply:** unlimited cars at every home, and an assumed 10 cars at each of the 785 homes
-  (7,850 cars; households aren't modelled, plan Q10).
+  (7,850 cars; households aren't modelled, plan Q10; the assumption and why 10 are plan D17).
 - Nothing is random, so there are no seeds; a rerun gives the same inputs and the same counts.
   Each max flow was solved once (Ford-Fulkerson; Edmonds-Karp too on the no-fire networks).
 
@@ -140,6 +140,16 @@ closes by 24 minutes). Tables: `results/e4/e4_fire_cost.csv`, `results/e4/e4_fir
   interior roads far more slowly than 45,600 an hour. Rate × *T* is a poor guide here, and the
   households bound isn't reached within the horizons we could solve. Whether it is reached later
   was not measured.
+- **Which fires close roads in time.** All six fires close roads within the horizons: by 24 minutes, 51 (north,
+  calm) to 420 (east, Santa Ana) road directions. Closing roads costs cars only when the closed roads
+  are ones the flow needs before *T*. The north fires close only roads into the hills and cost
+  nothing. The east fires cost from 12 minutes on and the west fires from 12 or 18 minutes (table
+  above); the clearest case is the calm east fire, 2,640 cars by 24 minutes. The ignition points
+  were changed once, before this run: a 6-minute smoke test with a first set (north at 34.066,
+  −118.530, in hills with no roads, a centre point, and east at 34.040, −118.502) showed the
+  north fire reaching no road. So north was moved to the edge of the homes, the centre point was
+  replaced by one near the western exits, and east moved about 300 m. After the full run, no input was
+  changed.
 - **The fire costs most when it reaches the exits' side of the area.** A calm fire 500 m from the
   eastern exits cost 2,640 cars by 24 minutes (14.6%) with unlimited supply. The same fire under
   a Santa Ana wind cost about half as much (1,360), because the wind drives it south-west, away
