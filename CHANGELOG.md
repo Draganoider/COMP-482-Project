@@ -21,6 +21,7 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
 
 ### Added
 
+- **tests:** `tests/test_layer1_results.py` recomputes layer 1's baseline max flow (both algorithms) and min cut on the committed road snapshot and checks them against the committed E1–E3 and map results, so the layer 2 and 3 extensions can't silently change a number the report uses. @Draganoider
 - **app:** the map app (layer 3, issue #37, D15): `python app/server.py` serves a MapLibre and
   deck.gl map of the real network with roads coloured by flow and capacity, the minimum-cut
   roads highlighted, the homes and exits, and cars moving along the decomposed routes, all read
