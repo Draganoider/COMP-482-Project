@@ -415,7 +415,8 @@ def write_index(output_dir=OUTPUT_DIR):
                     }
                 )
     index = output_dir / INDEX
-    index.write_text(json.dumps({"timelines": entries}, indent=1), encoding="utf-8")
+    text = json.dumps({"timelines": entries}, indent=1) + "\n"
+    index.write_text(text, encoding="utf-8", newline="\n")  # LF on Windows too
     return index
 
 
