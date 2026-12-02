@@ -200,7 +200,7 @@ It changes no flow value.
 ## 8. Limitations
 
 - **Whole steps.** Travel times are rounded up to whole steps, so with a step much longer than a
-  typical road (most Palisades roads take 5–20 seconds to drive), routes take longer in the model
+  typical road (at the speeds E4 assumes, half the Palisades roads take under 11 seconds to drive, and only 43 of 2,303 take more than 45 seconds), routes take longer in the model
   than at the speed limit. E4 measures how much longer.
 - **Free-flow travel times.** A road's travel time doesn't grow with congestion; congestion shows
   up only as the per-step capacity.

@@ -1,0 +1,7 @@
+ignition,wind,ignition_cell,cells,inserts,extract_mins,decrease_keys,heap_swaps,relaxations,dijkstra_ms,roads_closed_by_3min,roads_closed_by_6min,roads_closed_by_12min,roads_closed_by_18min,roads_closed_by_24min
+north,calm,48 32,4690,4690,4690,0,32867,18351,20.7,0,0,1,1,51
+north,santa_ana,48 32,4690,4690,4690,2260,31940,18351,21.1,0,0,19,63,198
+east,calm,28 59,4690,4690,4690,0,31399,18351,20.6,19,29,81,140,234
+east,santa_ana,28 59,4690,4690,4690,2082,31300,18351,47.3,18,46,118,248,420
+west,calm,31 13,4690,4690,4690,0,31839,18351,41.4,0,14,100,205,291
+west,santa_ana,31 13,4690,4690,4690,3834,30541,18351,43.1,2,22,102,160,178

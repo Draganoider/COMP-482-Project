@@ -406,7 +406,9 @@ def plot_fire_maps(grid, fires, roads):
                     linewidth=1.0 if closed else 0.5)
         cx, cy = grid.center(data["cell"])
         ax.plot(cx, cy, "w*", markersize=12, markeredgecolor="black")
-        ax.set_title(f"{key[0]}, {key[1]}: dark red = closed by {last} min", fontsize=9)
+        ax.set_title(
+            f"fire: {key[0]}, {key[1]}\ndark red: roads closed by {last} min", fontsize=9
+        )
         ax.set_aspect("equal")
         ax.set_xticks([])
         ax.set_yticks([])
