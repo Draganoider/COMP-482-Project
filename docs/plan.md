@@ -9,7 +9,7 @@ The project's status, scope, people, decisions and open questions. What's graded
 |---|---|---|---|
 | 1. Team formation | Team details | *TBD* | Done 2026-10-23: team of five, roles agreed, repository shared |
 | 2. Proposal | 2–3 page PDF | 2026-10-31 | Done: submitted, [proposal.pdf](../report/proposal/proposal.pdf) |
-| 3. Final report | 8–12 page PDF, repository link, slides (if any) | *TBD* | In progress: layer 1 algorithms, Pacific Palisades road data, and experiments E1–E3 implemented and tested; report integration and review ongoing |
+| 3. Final report | 8–12 page PDF, repository link, slides (if any) | 2026-12-11 | In progress: layer 1 algorithms, Pacific Palisades road data, and experiments E1–E3 implemented and tested; report integration and review ongoing |
 
 ## Scope
 
@@ -131,7 +131,7 @@ old one instead of editing it.
 |---|---|---|---|
 | Q1 | Which topic? | Team | **Topic 6** (D6), 2026-10-23. The comparison that informed it is [a dated snapshot](research/2026-10-20-topic-comparison.md) |
 | Q2 | Which language? | Team | **Python** (D8), 2026-10-23 |
-| Q3 | The three due dates | Project Lead, from Canvas | Proposal: 2026-10-31. Team formation and the final report: still to find |
+| Q3 | The three due dates | Project Lead, from Canvas | Proposal: 2026-10-31. Final report: 2026-12-11. Team formation: done, so its date no longer matters |
 | Q4 | Does the course's AI policy accept our *AI usage* disclosure, or does it ask for more (per-assignment statements, logs)? | Project Lead, instructor | |
 | Q5 | Is a public repository acceptable for this course while the semester runs? | Project Lead, instructor | |
 | Q6 | Which textbook and pseudocode style does the course expect? | Algorithms Lead | **Answered 2026-10-22** from the lecture slides: Kleinberg and Tardos (main), Cormen et al. (second). Style in [course-conventions.md](llm-wiki/course-conventions.md) |
