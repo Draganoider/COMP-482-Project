@@ -21,7 +21,7 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
 
 ### Added
 
-- **experiments:** added `experiments/evacuation_network.py`, a shared residential-to-exit evacuation-network builder used by E1–E3. The model connects 811 reachable residential starting nodes to one provisional candidate exit using artificial super-terminals. @JuanRazoCS1
+- **experiments:** added `experiments/evacuation_network.py`, a shared residential-to-exit evacuation-network builder used by E1–E3. The model connects the reachable residential starting nodes to the boundary exits through artificial super-terminals. @JuanRazoCS1
 - **experiments:** added outbound boundary-capacity sensitivity analysis using preserved outbound road connections. @JuanRazoCS1
 - **tests:** added eight regression tests covering boundary-crossing detection, multiple-exit network construction, signalized exits, and the committed road-network snapshot. @JuanRazoCS1
 - **tests:** added automated tests for evacuation-network construction, reachable residential origins, missing exits, and unreachable residential nodes. @JuanRazoCS1

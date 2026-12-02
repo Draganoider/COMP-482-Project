@@ -76,73 +76,25 @@ it. A measurement goes in [findings.md](docs/llm-wiki/findings.md) instead.
 
 ## Current state
 
-**1 December 2026: Phase 2 (proposal) is submitted; Phase 3
-(final report) is in progress.** The submitted proposal
-defines our Wildfire Evacuation Planner project in Python.
-Layer 1 includes maximum-flow algorithms, minimum-cut
-analysis, road-closure experiments, and road-widening
-experiments. The fire-spread extension and map application
-remain stretch goals.
+**2 December 2026: Phase 2 (proposal) is submitted; Phase 3 (final report) is under way.** The
+[submitted proposal](report/proposal/proposal.pdf) is what we're graded against: **topic 6, the
+Wildfire Evacuation Planner**, in **Python**. **Layer 1 is the commitment**: max flow
+(Ford-Fulkerson and Edmonds-Karp) for the cars per hour the Pacific Palisades roads can move to
+shelters at the area's exits, min cut for the bottleneck roads, then the closure and widening
+what-ifs, with experiments E1–E3. The fire extension (layer 2) and the map app (layer 3) are
+stretch goals; [docs/plan.md](docs/plan.md#scope) has the scope, and decisions D10 and D14 the model.
 
-Layer 1 algorithms are implemented in `src/evac/`, including
-Ford-Fulkerson, Edmonds-Karp, minimum cut, and road what-if
-functions. Their correctness is checked using automated
-tests, NetworkX reference calculations, and small
-brute-force examples.
+Layer 1 is implemented and measured. The analysis is in [analysis/](analysis/README.md); the
+algorithms are in `src/evac/`, each checked against NetworkX, and the min cut against brute force,
+in `tests/`. The road network is a committed OpenStreetMap snapshot in `data/`, with homes at
+residential intersections and shelters at the roads that leave the study area
+(`experiments/evacuation_network.py`). E1–E3 and the capacity sensitivity runs are in
+`experiments/`, their results in `results/` and [findings.md](docs/llm-wiki/findings.md), and the
+*Results and discussion* draft in `report/final/`. The rest of the final report is still to write.
 
-The Pacific Palisades road data pipeline and experiments
-E1-E3 have been implemented. The experiments use a shared
-residential-to-exit evacuation model with 785 reachable
-residential starting nodes and 33 boundary exit nodes.
-
-The augmented network contains 876 nodes and 3,121 edges.
-Its baseline maximum flow is 45,600 cars/hour under
-estimated road-capacity assumptions.
-
-E1 compares Ford-Fulkerson and Edmonds-Karp across 54
-synthetic network configurations spanning six network sizes
-(30-3,000 nodes), three random seeds, and three capacity
-settings, with five repetitions per algorithm per
-configuration.
-
-E2 evaluates individual closures of 2,303 directed road
-edges. Of these, 56 reduce maximum flow, with a largest
-individual capacity loss of 1,600 cars/hour.
-
-E3 evaluates individual widenings of the same 2,303
-directed road edges. Of these, 54 increase maximum flow
-by 800 cars/hour.
-
-Additional sensitivity experiments evaluate road-type
-capacity multipliers, Palisades Drive corridor capacities,
-signalized-intersection constraints, and outbound
-boundary capacities.
-
-The road-type scenario produces a maximum flow of 50,800
-cars/hour, the HCM-informed scenario produces 44,300
-cars/hour, and the constrained outbound scenario produces
-36,800 cars/hour.
-
-The capacity assumptions are illustrative rather than
-calibrated against measured traffic conditions.
-
-Measurements are documented in `docs/llm-wiki/findings.md`,
-and the Results and Discussion draft is in
-`report/final/results_discussion.md`. The boundary exit
-selection methodology is documented in
-`experiments/README.md`.
-
-The downloaded study area includes parts of Santa Monica.
-The baseline assumes unrestricted discharge at the
-boundary exits, which are not verified safe evacuation
-destinations.
-
-The evacuation results are idealized model outputs,
-not validated real-world evacuation forecasts.
-
-What has merged is recorded in `CHANGELOG.md`, and current
-phase status, decisions, and remaining questions are
-tracked in `docs/plan.md`.
+What has merged is in [CHANGELOG.md](CHANGELOG.md), and where each phase stands is in the plan's
+[Status](docs/plan.md#status) table. Update this paragraph when a phase starts or finishes, or a
+layer is finished.
 
 ## Stack
 
