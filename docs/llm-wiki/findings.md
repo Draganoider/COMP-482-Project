@@ -46,6 +46,58 @@ evaluation plan. Whoever answers one moves it into a dated entry under Results.
 ---
 ## Results
 
+### The map's schedules drive loops instead of waiting; drawn as waits, and checked smooth (2026-12-02)
+
+**Hypothesis:** none; what the time view (issue #49) should draw. Watching #47's view, Edmonds-Karp's
+cars seemed to shuttle back and forth near the exits instead of queueing.
+
+**Command:** `python experiments/export_app_timeline.py` (each max flow 4.5 to 10.0 s in one run;
+two full runs wrote byte-identical files). Route loops counted from the export's routes and from
+`decompose_flow` on the solvers' own flows.
+
+**Commit:** branch `claude/animation-rework-5caeb2` off `19ad201`, with this pull request's
+`export_app_timeline.py`. **Machine:** AMD64 Family 26 Model 36 (AuthenticAMD), Windows 11
+(10.0.26300), Python 3.14.3.
+
+**Inputs:** the six scenarios of the 2026-12-02 entry below (E4's model, 45 s steps, 24 minutes,
+10 cars per home).
+
+**Result:** a loop is a stretch of a route that leaves an intersection and comes back to it.
+Replaced by waiting at that intersection (`wait_instead_of_loops`, plan D19), the schedules hold
+more cars, and more of them where the road ahead is full:
+
+| Scenario | Solver | Routes with a loop (of all) | Loops | Most cars held in one step, raw → loops as waits | Of which blocked, raw → as waits | Car-steps held (blocked), as waits | Biggest jam (cars waiting for one road) |
+|---|---|---|---|---|---|---|---|
+| No fire | Ford-Fulkerson | 320 of 400 | 746 | 1,440 → 1,450 | 310 → 320 | 30,050 (6,570) | 90 |
+| No fire | Edmonds-Karp | 165 of 400 | 205 | 90 → 660 | 80 → 250 | 7,750 (2,850) | 40 |
+| East, calm | Ford-Fulkerson | 311 of 397 | 724 | 1,370 → 1,470 | 390 → 370 | 26,800 (6,760) | 70 |
+| East, calm | Edmonds-Karp | 165 of 397 | 205 | 90 → 660 | 80 → 250 | 7,750 (2,850) | 40 |
+| West, Santa Ana | Ford-Fulkerson | 266 of 340 | 615 | 1,210 → 1,230 | 270 → 280 | 27,080 (4,840) | 100 |
+| West, Santa Ana | Edmonds-Karp | 120 of 340 | 148 | 70 → 470 | 70 → 180 | 5,230 (1,730) | 30 |
+
+In the raw flows, 116 of Edmonds-Karp's 400 no-fire routes drive the same road more than once;
+none does after the change, and no route comes back to an intersection (the tests check it). The
+cars out at every step and the minimum cut are unchanged. Edmonds-Karp's raw schedule sends every
+car that gets out from home at step 0 (400 of 400 routes); as waits, 325 leave at step 0 and the
+rest later. The files are 227 to 335 KB.
+
+On the page, stepping the clock one model second at a time through each scenario, a car moved at
+most 14 m, a jam changed by at most 0.67 cars, an exit circle by 0.22 px and the cars-out count
+by 8: nothing snaps between steps (checked in the browser on the page's own layers, Edmonds-Karp
+schedules).
+
+**What it shows:** the "Edmonds-Karp holds at most 90 cars" result of the entry below was partly
+an artefact: its shortest augmenting paths reach the exits' later time copies by driving round
+blocks, which costs no more than waiting. Both solvers' flows are full of such loops, and the
+max-flow value can't tell a loop from a wait. Drawn as waits, cars queue where they wait for a
+full road; the biggest jams the export names with no fire are on Marquez Avenue, Pacific Coast
+Highway and Ocean Avenue.
+Edmonds-Karp still holds about a quarter of Ford-Fulkerson's car-steps, so it stays the default.
+
+**Caveats:** a loop is replaced only where every holdover edge it needs exists (the intersection
+is open throughout); none was kept in these six files. Which loops a flow has depends on the
+solver's path order, so these counts describe these two flows, not the problem.
+
 ### The evacuation over time on the map: schedules, queues and the time-expanded cut (2026-12-02)
 
 **Hypothesis:** none; what layer 2's time-expanded max flow looks like step by step, for the map
