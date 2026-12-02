@@ -21,6 +21,7 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
 
 ### Added
 
+- **tests:** `tests/test_layer1_results.py` recomputes layer 1's baseline max flow (both algorithms) and min cut on the committed road snapshot and checks them against the committed E1–E3 and map results, so the layer 2 and 3 extensions can't silently change a number the report uses. @Draganoider
 - **app:** the map app (layer 3, issue #37, D15): `python app/server.py` serves a MapLibre and
   deck.gl map of the real network with roads coloured by flow and capacity, the minimum-cut
   roads highlighted, the homes and exits, and cars moving along the decomposed routes, all read
@@ -88,6 +89,12 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
 
 ### Changed
 
+- **docs:** the README now takes a newcomer from a fresh clone to the results (issue #29):
+  separate Windows and macOS/Linux setup, the PowerShell execution-policy fix, run everything
+  from the repository root, how long each experiment takes, the Overpass settings for the road
+  download, the CRLF noise in `git status` on Windows, and the *AI usage* section filled in for
+  @Draganoider with plan question Q4 still open. A fresh-clone rerun of every experiment, which
+  reproduced every recorded value, is in `findings.md`. @Draganoider
 - **experiments:** expanded the Pacific Palisades evacuation model from one provisional exit to 33 boundary exit nodes identified through 47 outbound connections. Reran E1–E3 and sensitivity experiments, reevaluated H2 and H3, and updated the documentation and final report. @JuanRazoCS1
 - **experiments:** expanded E1 benchmarking to 54 synthetic network configurations spanning six network sizes (30–3,000 nodes), three random seeds, three capacity settings, and five repetitions per algorithm, totaling 540 algorithm executions. Added normalized edge-scan measurements. @JuanRazoCS1
 - **experiments:** updated E1–E3 to use the shared evacuation model, regenerated experiment results, and documented road-capacity assumptions. @JuanRazoCS1

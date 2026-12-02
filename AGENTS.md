@@ -203,6 +203,10 @@ Squash and rebase merging are turned off for the repository.
   [docs/plan.md](docs/plan.md#decisions).
 - **Issues own files.** Stick to the files your issue lists; that's how five people work at once
   without merge conflicts.
+- **Layers 2 and 3 extend layer 1; they never change it.** Layer 1 is what the report is graded
+  on. Add new modules and functions instead of changing layer 1's code, defaults or committed
+  `results/`, and put new assumptions (such as cars per home) in the extension, not in the
+  baseline. `tests/test_layer1_results.py` fails if a layer 1 number moves.
 
 ## Writing algorithm code
 
