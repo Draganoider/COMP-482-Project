@@ -18,7 +18,42 @@ ROAD_DATA = (
     / "data"
     / "palisades_roads_snapshot.graphml"
 )
-CANDIDATE_EXITS = (14109380556,)
+# Outbound boundary nodes identified using the larger road network.
+CANDIDATE_EXITS = (
+    122569528,
+    122569559,
+    122610494,
+    122614797,
+    122685798,
+    122685848,
+    122685849,
+    122767028,
+    122767050,
+    122773778,
+    122773809,
+    122785644,
+    122790227,
+    122790243,
+    122790246,
+    122857915,
+    122919066,
+    122919070,
+    122919077,
+    122925012,
+    122990191,
+    123082461,
+    123138338,
+    123224920,
+    123257603,
+    123257609,
+    536314583,
+    6031886275,
+    9416815557,
+    10076396238,
+    12489336559,
+    13593901464,
+    14109380556,
+)
 
 def find_signalized_nodes(graph):
     """Return nodes identified as traffic signals in OSM data."""
@@ -160,6 +195,12 @@ def build_evacuation_network(capacity_scenario="baseline"):
         starting_nodes = [
             intersection_node(node, signal_nodes, "in")
             for node in starting_nodes
+        ]
+
+    if capacity_scenario == "hcm_informed":
+        exits = [
+            intersection_node(node, signal_nodes, "out")
+            for node in exits
         ]
 
     network = road_network.with_super_terminals(

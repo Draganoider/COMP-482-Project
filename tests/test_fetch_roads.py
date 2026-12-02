@@ -97,3 +97,69 @@ def test_deadline_process_failure():
     assert "process failed" in str(exc.value)
     assert "palisades_roads_snapshot.graphml" in str(exc.value)
     assert exc.value.__cause__ is error
+
+
+def test_boundary_crossing_nonterminal_node():
+    graph = nx.MultiDiGraph()
+    graph.add_edges_from([(1, 2), (2, 3)])
+
+    larger = graph.copy()
+    larger.add_node(4, x=12, y=5)
+    larger.add_edge(2, 4)
+
+    assert f.find_boundary_crossings(
+        graph, larger, (0, 0, 10, 10)
+    ) == [(2, 4)]
+
+
+def test_boundary_crossing_excludes_internal_node():
+    graph = nx.MultiDiGraph()
+    graph.add_edge(1, 2)
+
+    larger = graph.copy()
+    larger.add_node(3, x=5, y=5)
+    larger.add_edge(2, 3)
+
+    assert f.find_boundary_crossings(
+        graph, larger, (0, 0, 10, 10)
+    ) == []
+
+
+def test_boundary_crossing_excludes_no_incoming_roads():
+    graph = nx.MultiDiGraph()
+    graph.add_edge(1, 2)
+
+    larger = graph.copy()
+    larger.add_node(3, x=12, y=5)
+    larger.add_edge(1, 3)
+
+    assert f.find_boundary_crossings(
+        graph, larger, (0, 0, 10, 10)
+    ) == []
+
+
+def test_boundary_crossing_respects_direction():
+    graph = nx.MultiDiGraph()
+    graph.add_edge(1, 2)
+
+    larger = graph.copy()
+    larger.add_node(3, x=12, y=5)
+    larger.add_edge(3, 2)
+
+    assert f.find_boundary_crossings(
+        graph, larger, (0, 0, 10, 10)
+    ) == []
+
+
+def test_boundary_crossing_multiple_exits():
+    graph = nx.MultiDiGraph()
+    graph.add_edges_from([(1, 2), (1, 3)])
+
+    larger = graph.copy()
+    larger.add_node(4, x=12, y=5)
+    larger.add_node(5, x=5, y=12)
+    larger.add_edges_from([(2, 4), (3, 5)])
+
+    assert f.find_boundary_crossings(
+        graph, larger, (0, 0, 10, 10)
+    ) == [(2, 4), (3, 5)]

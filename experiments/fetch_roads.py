@@ -136,6 +136,33 @@ def assign_network_capacities(graph):
     print("All capacities are positive integers!")
 
 
+def find_boundary_crossings(graph, larger_graph, bbox):
+    """Find outbound boundary connections accessible in the retained graph."""
+    west, south, east, north = bbox
+
+    crossings = []
+
+    for node in sorted(set(graph.nodes) & set(larger_graph.nodes)):
+        if graph.in_degree(node) == 0:
+            continue
+
+        for neighbor in larger_graph.successors(node):
+            if neighbor in graph:
+                continue
+
+            data = larger_graph.nodes[neighbor]
+
+            if (
+                west <= data["x"] <= east
+                and south <= data["y"] <= north
+            ):
+                continue
+
+            crossings.append((node, neighbor))
+
+    return crossings
+
+
 def distance_from_center(node, graph, center_lat, center_lon):
     """Estimate a node's distance from the study-area center in meters."""
     lat = graph.nodes[node]["y"]
@@ -447,16 +474,9 @@ def main():
 
     larger_G = download_roads_with_deadline(center, distance=3500)
 
-    # Check which terminal nodes connect to roads outside our graph
-    confirmed_crossings = []
-
-    for node in outgoing_terminals:
-        if node not in larger_G:
-            continue
-
-        for neighbor in larger_G.successors(node):
-            if neighbor not in G:
-                confirmed_crossings.append((node, neighbor))
+    # Check all shared nodes for outbound geographic boundary crossings.
+    bbox = ox.utils_geo.bbox_from_point(center, dist=3000)
+    confirmed_crossings = find_boundary_crossings(G, larger_G, bbox)
 
     print("\nBOUNDARY-CROSSING CONNECTIONS")
     print("Connections found:", len(confirmed_crossings))

@@ -334,3 +334,83 @@ def test_add_signal_constraints():
             network,
             {400: -1},
         )
+
+
+def test_builder_multiple_exits(monkeypatch):
+    graph = nx.MultiDiGraph()
+
+    graph.add_edge(1, 2, highway="residential", capacity=800)
+    graph.add_edge(2, 3, highway="primary", capacity=800)
+    graph.add_edge(2, 4, highway="primary", capacity=1600)
+
+    monkeypatch.setattr(
+        evacuation_network.ox,
+        "load_graphml",
+        lambda path: graph,
+    )
+    monkeypatch.setattr(
+        evacuation_network,
+        "CANDIDATE_EXITS",
+        (3, 4),
+    )
+
+    network, source, sink = (
+        evacuation_network.build_evacuation_network()
+    )
+
+    sink_edges = [
+        edge
+        for edge in network.edges()
+        if network.head(edge) == sink
+    ]
+
+    assert {network.tail(edge) for edge in sink_edges} == {3, 4}
+    assert edmonds_karp(network, source, sink).value == 2400
+
+
+def test_hcm_signalized_exit(monkeypatch):
+    graph = nx.MultiDiGraph()
+
+    graph.add_node(3, highway="traffic_signals")
+    graph.add_edge(1, 2, highway="residential", capacity=2000)
+    graph.add_edge(2, 3, highway="primary", capacity=2000)
+
+    monkeypatch.setattr(
+        evacuation_network.ox,
+        "load_graphml",
+        lambda path: graph,
+    )
+    monkeypatch.setattr(
+        evacuation_network,
+        "CANDIDATE_EXITS",
+        (3,),
+    )
+
+    network, source, sink = (
+        evacuation_network.build_evacuation_network("hcm_informed")
+    )
+
+    sink_edges = [
+        edge
+        for edge in network.edges()
+        if network.head(edge) == sink
+    ]
+
+    assert {network.tail(edge) for edge in sink_edges} == {(3, "out")}
+    assert edmonds_karp(network, source, sink).value == 950
+
+
+def test_palisades_multiple_exit_model():
+    graph = ox.load_graphml(evacuation_network.ROAD_DATA)
+    exits = evacuation_network.CANDIDATE_EXITS
+
+    assert len(exits) == 33
+    assert len(set(exits)) == 33
+    assert all(node in graph for node in exits)
+    assert all(graph.in_degree(node) > 0 for node in exits)
+
+    network, source, sink = (
+        evacuation_network.build_evacuation_network()
+    )
+
+    assert edmonds_karp(network, source, sink).value == 45600
