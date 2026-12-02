@@ -69,6 +69,18 @@ See [experiments/README.md](experiments/README.md) for methodology, results,
 and limitations.
 
 
+## The map app
+
+Layer 3: a map of the max flow on the real network, with roads coloured by flow, the min-cut
+roads highlighted and cars moving along the decomposed routes. It only shows what `src/evac/`
+computes. One command, after `pip install -e ".[app]"`:
+
+```bash
+python app/server.py              # opens http://127.0.0.1:8000/
+```
+
+[app/README.md](app/README.md) has the details and screenshots.
+
 ## Tests
 
 ```bash

@@ -90,7 +90,10 @@ in `tests/`. The road network is a committed OpenStreetMap snapshot in `data/`, 
 residential intersections and shelters at the roads that leave the study area
 (`experiments/evacuation_network.py`). E1–E3 and the capacity sensitivity runs are in
 `experiments/`, their results in `results/` and [findings.md](docs/llm-wiki/findings.md), and the
-*Results and discussion* draft in `report/final/`. The rest of the final report is still to write.
+*Results and discussion* draft in `report/final/`. The rest of the final report is still to write. The map app (layer 3)
+is built without the fire: the max flow's decomposition into car routes (`src/evac/decompose.py`)
+and a map of flows, bottlenecks and moving cars in `app/` (D15); the fire joins it when layer 2
+merges.
 
 What has merged is in [CHANGELOG.md](CHANGELOG.md), and where each phase stands is in the plan's
 [Status](docs/plan.md#status) table. Update this paragraph when a phase starts or finishes, or a

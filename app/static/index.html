@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wildfire Evacuation Planner: Pacific Palisades max flow</title>
+  <!-- Pinned versions, credited in docs/references.md. -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+  <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/deck.gl@9.4.2/dist.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <aside id="panel">
+    <h1>Evacuating Pacific Palisades</h1>
+    <p class="sub">Max flow from <span id="count-homes">…</span> home intersections to
+      <span id="count-exits">…</span> boundary exits, computed by our Edmonds-Karp in
+      <code>src/evac/</code>.</p>
+
+    <dl id="stats">
+      <div><dt>Max flow</dt><dd id="stat-flow">…</dd></div>
+      <div><dt>Bottleneck roads (min cut)</dt><dd id="stat-cut">…</dd></div>
+      <div><dt>Car routes (flow paths)</dt><dd id="stat-paths">…</dd></div>
+      <div><dt>Roads carrying flow</dt><dd id="stat-roads">…</dd></div>
+    </dl>
+
+    <h2>Legend</h2>
+    <ul id="legend">
+      <li><span class="ramp"></span> Road flow as a share of its capacity (grey: no flow)</li>
+      <li><span class="swatch cut"></span> Minimum-cut road: a bottleneck</li>
+      <li><span class="swatch car"></span> <span id="legend-car">Moving dot: cars on a route</span></li>
+      <li><span class="dot exit"></span> Exit (super-sink side), sized by cars/hour out</li>
+      <li><span class="dot home"></span> Home intersection; ringed if it sends flow</li>
+    </ul>
+
+    <h2>Show</h2>
+    <div id="toggles">
+      <label><input type="checkbox" data-layer="roads" checked> Roads</label>
+      <label><input type="checkbox" data-layer="cut" checked> Bottlenecks</label>
+      <label><input type="checkbox" data-layer="cars" checked> Cars</label>
+      <label><input type="checkbox" data-layer="exits" checked> Exits</label>
+      <label><input type="checkbox" data-layer="homes" checked> Homes</label>
+    </div>
+    <div id="controls">
+      <button id="play" type="button">Pause</button>
+      <label>Speed <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
+      <button id="basemap" type="button">Light map</button>
+    </div>
+
+    <p class="note">Car speed on screen is for display only: layer 1 has no travel times. Every
+      number here comes from <code>results/app/network.json</code>, written by
+      <code>experiments/export_app_data.py</code>.</p>
+    <!-- Layer 2 hook: a fire control goes here (see app/README.md, "Adding the fire"). -->
+    <div id="fire-controls" hidden></div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

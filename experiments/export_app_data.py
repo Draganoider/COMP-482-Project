@@ -39,7 +39,7 @@ OUTPUT = Path(__file__).resolve().parents[1] / "results" / "app" / "network.json
 # Animation only (see the module docstring): how the moving dots are drawn, not what they mean.
 DISPLAY_METRES_PER_SECOND = 60  # every dot moves at this on-screen speed
 CARS_PER_DOT = 100  # one dot stands for about this many cars per hour of a path's flow
-PERIOD_SECONDS = 8.0  # each path sends its dots out evenly once per period, then repeats
+PERIOD_SECONDS = 16.0  # each path sends its dots out evenly once per period, then repeats
 DECIMALS = 5  # coordinates rounded to about one metre, to keep the file small
 
 
