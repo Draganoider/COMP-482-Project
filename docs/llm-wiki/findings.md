@@ -53,6 +53,39 @@ and sensitivity measurements were generated using the revised
 are retained for historical traceability. The updated model and results are recorded in commit `cd20cd6`.
 
 
+### Flow decomposition of the baseline max flow (2026-12-02)
+
+**Hypothesis:** none; what the max flow looks like as routes, for the map app (issue #36).
+**Command:** `python experiments/export_app_data.py`
+**Commit:** branch `claude/map-app-426551` off `874bf9a`, with `src/evac/decompose.py` from
+this pull request. **Machine:** AMD64 Family 26 Model 36 (AuthenticAMD), Windows 11
+(10.0.26300), Python 3.14.3. Not timed.
+**Inputs:** the baseline evacuation network (`experiments/evacuation_network.py`, committed
+snapshot, 785 homes, 33 exits); Edmonds-Karp, then `decompose_flow`. Deterministic, no seed.
+**Result:**
+
+| Quantity | Value |
+|---|---|
+| Max flow (cars/hour) | 45,600 |
+| Minimum-cut capacity / roads | 45,600 / 55 |
+| Paths in the decomposition | 55 (53 carry 800 cars/hour, 2 carry 1,600) |
+| Cycles removed | 0 |
+| Roads per path (home to exit) | 51 paths use 1 road, 3 use 2, 1 uses 3 |
+| Roads carrying flow | 60 of 2,303 |
+| Homes sending flow / exits receiving flow | 40 of 785 / 33 of 33 |
+
+**Output:** `results/app/network.json` (700 KB).
+**What it shows:** the paths sum to the max flow, as the tests require. Edmonds-Karp's max flow
+uses only 40 homes, nearly all one road from an exit: every residential intersection joins *s*
+with an unlimited edge, so an augmenting path can start at any home, and the breadth-first search
+finds the shortest ones, which start one road from an exit. Almost every route is a single road
+into an exit. So the max flow says how many cars per hour the
+exits can take, not which homes they come from or how cars cross the area; the map's moving cars
+show exactly that.
+**Caveats:** max flows are not unique, and neither are decompositions; another max-flow algorithm
+or road order can give other routes with the same value. Travel times are not modelled in layer 1,
+so the map's animation speed is display-only.
+
 ### Pacific Palisades Road Network (2026-11-21)
 
 **Hypothesis:** We wanted to see if we could download real road data from Pacific Palisades and use it for our wildfire evacuation project.
