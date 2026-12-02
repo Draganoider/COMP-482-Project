@@ -1,7 +1,8 @@
 // The map app's page (layer 3, issue #37). It only draws results/app/network.json: every number
 // comes from src/evac/ through experiments/export_app_data.py. This file maps those numbers to
 // colours, widths and positions on screen, and runs the animation clock; it computes no flows,
-// cuts or routes (D7).
+// cuts or routes (D7). This is the "Rate (layer 1)" view; timeline.js draws the "Over time
+// (layer 2)" view (issue #47) on the same map, with the clock and overlay below.
 
 const BASEMAPS = {
   // OpenFreeMap: free vector tiles from OpenStreetMap data, no API key. The style carries its own
@@ -32,7 +33,7 @@ const state = {
   loopStart: 0,
   period: 8,
   basemap: "dark",
-  fire: null, // Layer 2 hook: the fire's data, once /api/fire exists (app/README.md)
+  view: "rate", // "rate" (this file) or "time" (timeline.js)
 };
 
 const map = new maplibregl.Map({
@@ -62,7 +63,9 @@ function roadColor(road) {
   return [...rgb, 230];
 }
 
-function tooltip({ object, layer }) {
+function tooltip(info) {
+  if (state.view === "time") return Timeline.tooltip(info);
+  const { object, layer } = info;
   if (!object) return null;
   if (layer.id === "roads" || layer.id === "cut") {
     const name = object.name || object.highway || "Unnamed road";
@@ -188,26 +191,17 @@ function layers() {
       getLineWidth: 2,
       pickable: true,
     }),
-    ...fireLayers(state.fire),
   ];
 }
 
-// Layer 2 hook. When the fire model (issues #31-#33) merges, /api/fire returns the burn times and
-// the roads the fire closes for an ignition point; return its deck.gl layers here (for example a
-// PolygonLayer of the burnt area at the current time), and draw closed roads in roadColor.
-// Nothing is drawn until then.
-function fireLayers(fire) {
-  if (!fire) return [];
-  return [];
-}
-
 function render() {
-  overlay.setProps({ layers: layers() });
+  overlay.setProps({ layers: state.view === "time" ? Timeline.layers() : layers() });
 }
 
 let last = performance.now();
 function tick(now) {
   if (state.playing) state.clock += ((now - last) / 1000) * state.speed;
+  if (state.view === "time") Timeline.advance((now - last) / 1000);
   last = now;
   render();
   requestAnimationFrame(tick);
@@ -243,14 +237,34 @@ function wireControls() {
     play.textContent = state.playing ? "Pause" : "Play";
   });
   document.getElementById("speed").addEventListener("input", (e) => { state.speed = Number(e.target.value); });
-  const basemap = document.getElementById("basemap");
-  basemap.addEventListener("click", () => {
-    state.basemap = state.basemap === "dark" ? "light" : "dark";
-    map.setStyle(BASEMAPS[state.basemap]);
-    basemap.textContent = state.basemap === "dark" ? "Light map" : "Dark map";
-    const car = state.basemap === "dark" ? COLORS.car : COLORS.carOnLight;
-    document.querySelector(".swatch.car").style.background = `rgb(${car.join(",")})`;
-  });
+  for (const basemap of document.querySelectorAll(".basemap")) {
+    basemap.addEventListener("click", () => {
+      state.basemap = state.basemap === "dark" ? "light" : "dark";
+      map.setStyle(BASEMAPS[state.basemap]);
+      for (const button of document.querySelectorAll(".basemap")) {
+        button.textContent = state.basemap === "dark" ? "Light map" : "Dark map";
+      }
+      const car = state.basemap === "dark" ? COLORS.car : COLORS.carOnLight;
+      for (const swatch of document.querySelectorAll(".swatch.car")) {
+        swatch.style.background = `rgb(${car.join(",")})`;
+      }
+    });
+  }
+  for (const tab of document.querySelectorAll("#views button")) {
+    tab.addEventListener("click", () => setView(tab.dataset.view));
+  }
+}
+
+// Switch between the layer 1 view (this file) and the layer 2 view over time (timeline.js).
+function setView(view) {
+  state.view = view;
+  for (const tab of document.querySelectorAll("#views button")) {
+    tab.setAttribute("aria-selected", String(tab.dataset.view === view));
+  }
+  document.getElementById("view-rate").hidden = view !== "rate";
+  document.getElementById("view-time").hidden = view !== "time";
+  document.getElementById("timebar").hidden = view !== "time";
+  if (view === "time") Timeline.show();
 }
 
 async function main() {
@@ -261,6 +275,9 @@ async function main() {
   wireControls();
   fitTo(state.data);
   requestAnimationFrame(tick);
+  // ?view=time&scenario=east_calm&solver=edmonds_karp&t=600 opens the layer 2 view there.
+  const query = new URLSearchParams(location.search);
+  if (query.get("view") === "time") setView("time");
 }
 
 main();

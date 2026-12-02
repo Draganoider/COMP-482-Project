@@ -25,7 +25,7 @@ shortest time to a shelter is more than K. No s-t path uses them, so the max flo
 
 import math
 from collections.abc import Hashable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from evac.edmonds_karp import edmonds_karp
 from evac.fire import BinaryHeap
@@ -88,6 +88,10 @@ class TimeExpanded:
     road_copies: int
     holdover_edges: int
     terminal_edges: int
+    # Each road copy's edge id -> (the road's index in the `roads` given to build_time_expanded,
+    # its departure step). Lets a flow on the expanded network be read back per road and step
+    # (the map app's timeline, experiments/export_app_timeline.py).
+    road_copy_of: dict[int, tuple[int, int]] = field(default_factory=dict)
 
     @property
     def num_nodes(self) -> int:
@@ -172,13 +176,14 @@ def build_time_expanded(
                 network.add_node((v, k))
 
     road_copies = 0
-    for r in roads:
+    road_copy_of: dict[int, tuple[int, int]] = {}
+    for i, r in enumerate(roads):
         cap = per_step_capacity(r.capacity, step_seconds)
         last_arrival = horizon if r.closes_at is None else min(horizon, r.closes_at)
         for k in range(0, last_arrival - r.travel_steps + 1):
             a, b = (r.tail, k), (r.head, k + r.travel_steps)
             if a in network and b in network:
-                network.add_edge(a, b, cap)
+                road_copy_of[network.add_edge(a, b, cap)] = (i, k)
                 road_copies += 1
 
     # Holdover edges can carry every car there is: more than all road copies together.
@@ -211,6 +216,7 @@ def build_time_expanded(
         road_copies=road_copies,
         holdover_edges=holdovers,
         terminal_edges=len(sources) + len(sinks),
+        road_copy_of=road_copy_of,
     )
 
 
