@@ -76,6 +76,7 @@ E1's times change from machine to machine.
 | E1: Maximum Flow | Compares Ford-Fulkerson and Edmonds-Karp | `python experiments/e1_max_flow.py` | `results/e1/`: four CSVs and three plots | 4 min |
 | E2: Road Closures | Finds roads that cause the biggest loss in maximum flow when closed | `python experiments/e2_road_closures.py` | `results/e2/`: a CSV and a plot | 4 min |
 | E3: Road Widening | Compares widening individual roads with minimum-cut predictions | `python experiments/e3_best_road_to_widen.py` | `results/e3/`: two CSVs and a plot | 2.5 min |
+| E4: Fire Cost | Cars that reach a shelter within *T* with and without a spreading fire, against layer 1's rate × *T* (H4) | `python experiments/e4_fire_cost.py` | `results/e4/`: four CSVs and two plots | about 15 min (from the E4 run, not the fresh-clone run) |
 | Road-Capacity Sensitivity | Compares alternative road-capacity assumptions | `python experiments/capacity_sensitivity.py` | `results/capacity_sensitivity.csv` | seconds |
 | Exit-Corridor Sensitivity | Evaluates Palisades Drive corridor capacities | `python experiments/exit_corridor_sensitivity.py` | `results/exit_corridor_sensitivity.csv` | seconds |
 | Outbound-Capacity Sensitivity | Evaluates limited discharge at boundary exits | `python experiments/outbound_capacity_sensitivity.py` | `results/outbound_capacity_sensitivity.csv` | seconds |

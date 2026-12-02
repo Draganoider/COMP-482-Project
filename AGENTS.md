@@ -95,6 +95,10 @@ is built without the fire: the max flow's decomposition into car routes (`src/ev
 and a map of flows, bottlenecks and moving cars in `app/` (D15); the fire joins it when layer 2
 merges.
 
+Layer 2's fire model and time-expanded network are implemented (`src/evac/fire.py`,
+`src/evac/time_expanded.py`), with experiment E4 (D16) and drafts of their analysis pages for the
+Algorithms Lead to check; E5 is not started.
+
 What has merged is in [CHANGELOG.md](CHANGELOG.md), and where each phase stands is in the plan's
 [Status](docs/plan.md#status) table. Update this paragraph when a phase starts or finishes, or a
 layer is finished.

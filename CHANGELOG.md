@@ -63,6 +63,24 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
   `src/evac/what_ifs.py`, using independent network copies and maximum-flow re-solves. Added
   input validation, hand-checked H2 and H3 examples, tests with Ford-Fulkerson and Edmonds-Karp,
   and randomized comparisons against NetworkX. @msoemoe18
+- **algorithms:** the fire model in `src/evac/fire.py` (issue #31, layer 2): fire arrival times
+  over a grid of map cells by Dijkstra's algorithm with our own binary heap (counting inserts,
+  extract-mins and decrease-keys), a cosine wind model for spread times, and each road's closing
+  time from the cells its geometry passes through. Tested against Bellman-Ford on 300 random grids
+  and winds; drafted `analysis/fire-spread.md` for the Algorithms Lead to check. @Draganoider
+- **algorithms:** the time-expanded network in `src/evac/time_expanded.py` (issue #32, layer 2):
+  one copy of the road network per time step as a `FlowNetwork`, travel times in whole steps
+  from road length and speed, holdover edges, roads and intersections dropped once the fire
+  reaches them, optional supplies per home, and pruning of nodes no car can use; solved by our own
+  Ford-Fulkerson or Edmonds-Karp. Tested against NetworkX on the same expanded networks, with the
+  hand-checked case and H4's no-fire bound; drafted `analysis/time-expanded.md`, and credited Ford
+  and Fulkerson's temporally repeated flows and Borgwardt et al. in `docs/references.md`.
+  @Draganoider
+- **experiments:** E4 in `experiments/e4_fire_cost.py` (issue #33): cars that reach a shelter by
+  *T* on the Pacific Palisades network, with no fire and with fires from three fixed ignition
+  points under calm and Santa Ana winds, against layer 1's rate × *T* and the homes that can reach
+  a shelter; tables and plots in `results/e4/`, and H4's verdict (partly supported) in
+  `findings.md`. Decision D16 records the 45-second step and the 24-minute horizon. @Draganoider
 - **report:** drafted the Results and Discussion section for the final report,
   covering the Pacific Palisades dataset, E1 algorithm comparisons, E2 road
   closures, E3 road widening, hypotheses H1–H3, and model limitations.

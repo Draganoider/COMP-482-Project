@@ -9,7 +9,7 @@ Experiments Lead.
 | E1 | 1 | Which max-flow algorithm is faster on our inputs, and does each stay within its bound? | `e1_max_flow.py` | Implemented — preliminary results |
 | E2 | 1 | Which road closures cost the most capacity? | `e2_road_closures.py` | Implemented — preliminary results|
 | E3 | 1 | Is the min cut a good guide to which road to widen, against brute force? | `e3_best_road_to_widen.py` | Implemented — preliminary results |
-| E4 | 2 | How much does the fire cost, and how does the result relate to layer 1's rate × time? | `e4_fire_cost.py` | Later |
+| E4 | 2 | How much does the fire cost, and how does the result relate to layer 1's rate × time? | `e4_fire_cost.py` | Implemented — results in findings.md (layer 2 stretch goal) |
 | E5 | 2 | How much better is the max-flow plan than everyone taking their shortest route? | `e5_shortest_routes.py` | Later |
 
 The hypotheses behind each are in [findings.md](../docs/llm-wiki/findings.md#hypotheses-to-test).
