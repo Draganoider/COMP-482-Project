@@ -32,7 +32,7 @@ We use OpenStreetMap road data downloaded through OSMnx for a study area centere
 
 Some roads do not include lane information, so estimated default lane counts are used. The assumptions and limitations are explained in the Road Capacity Assumptions section below.
 
-Residential roads are used to identify potential evacuation starting intersections. We identified 813 residential starting-node candidates, of which 811 could reach the selected candidate exit on Palisades Drive. These 811 reachable origins are connected to an artificial super-source, while the candidate exit is connected to an artificial super-sink. The augmented evacuation network contains 876 nodes and 3,115 edges. The exit is provisional and has not been verified as a safe evacuation destination.
+Residential roads are used to identify potential evacuation starting intersections. The updated model connects 785 reachable residential origins to an artificial super-source and 33 boundary exit nodes to an artificial super-sink. Residential nodes designated as exits are excluded from the starting-node set. The augmented evacuation network contains 876 nodes and 3,121 edges, including 2,303 physical directed road edges and 818 artificial terminal connections. The exits represent modeled boundary destinations, not verified safe evacuation routes or officially designated shelters.
 
 The road data has been converted into the project's FlowNetwork format, preserving all 874 nodes, 2,303 directed edges, and their individual modeled capacities.
 
@@ -77,6 +77,35 @@ To reproduce the validation, run:
 python experiments/validate_sample.py
 ```
 
+### Full-network validation
+
+The updated 33-exit evacuation network was independently
+validated using NetworkX. Parallel directed edges were combined
+by summing their capacities in the NetworkX reference graph.
+
+| Capacity scenario | Ford-Fulkerson | Edmonds-Karp | NetworkX |
+|---|---:|---:|---:|
+| Baseline | 45,600 | 45,600 | 45,600 |
+| Road-type | 50,800 | 50,800 | 50,800 |
+| HCM-informed | 44,300 | 44,300 | 44,300 |
+
+All maximum-flow values are expressed in cars/hour.
+
+All three implementations agreed under each capacity scenario.
+The HCM-informed scenario introduces illustrative capacity
+constraints at signalized intersections, including signalized
+exit nodes.
+
+Eight additional regression tests were added to verify boundary
+crossing detection, multiple-exit network construction,
+signalized exit handling, and the committed road snapshot.
+All 280 automated tests passed.
+
+This validation confirms mathematical agreement between the
+implementations for the constructed network. It does not
+establish that the estimated capacities accurately predict
+real-world evacuation throughput.
+
 ### Road Capacity Assumptions
 
 The Pacific Palisades experiments use an estimated capacity of 800 cars/hour per directional lane. This is a simplified modeling parameter, not a measured traffic-flow rate or a verified evacuation capacity.
@@ -94,44 +123,121 @@ These assumptions introduce uncertainty into the calculated maximum flow. The re
 
 ## Evacuation Starting Nodes and Exit Selection
 
-For our wildfire evacuation model, we identify potential starting locations using residential roads in the Pacific Palisades network.
+Intersections connected to residential roads represent potential
+evacuation origins. This is a simplified approach because individual
+household and population data are unavailable.
 
-Intersections connected to residential roads are treated as possible evacuation starting nodes. This is a simplified approach because we do not have individual household or population data.
+The evacuation model connects 785 reachable residential origins
+to 33 boundary exit nodes. Exit nodes are excluded from the
+residential starting-node set.
 
-Our analysis identified 813 residential starting-node candidates.
+### Boundary-crossing selection method
 
-For evacuation exits, we examined intersections near the boundary of our study area and compared them with a larger road network to identify roads extending outside the selected area.
+The original road network was downloaded using OSMnx with a
+3,000-meter distance around the center (34.0481, -118.5269).
+A larger network was downloaded using a 3,500-meter distance
+around the same center.
 
-Two potential boundary-crossing roads were identified:
+The original study-area bounding box is approximately:
 
-La Mesa Drive
+| Boundary | Coordinate |
+|---|---:|
+| North | 34.075080 |
+| South | 34.021120 |
+| East | -118.494338 |
+| West | -118.559462 |
 
-Palisades Drive
+The boundary-crossing function in `fetch_roads.py` identifies exits
+using the following criteria:
 
-These roads were selected as preliminary exit candidates because they connect nodes inside the study network to nodes outside it.
+1. The candidate node exists in both road networks.
+2. The candidate has at least one incoming directed road edge
+   in the original network.
+3. The larger network contains an outgoing connection from
+   the candidate to a node absent from the original network.
+4. The destination node is geographically outside the original
+   bounding box.
+5. Multiple outbound connections from the same candidate are
+   represented by one exit node.
 
-We also checked whether the residential starting nodes could reach at least one candidate exit using directed road connections.
+This method identified 47 outbound node-to-node connections
+across 33 distinct exit nodes.
 
-Although La Mesa Drive and Palisades Drive were both investigated as potential exits, the current E1–E3 experiments use the Palisades Drive candidate node (`14109380556`) as the single modeled exit. Of the 813 residential starting-node candidates, 811 can reach this selected exit. The exit remains provisional and has not been verified as an officially designated or safe wildfire evacuation route.
+### Verified evacuation exit nodes
 
-For the current network model, residential intersections represent potential evacuation origins, and the selected Palisades Drive node represents the modeled exit.
-
-### Exit-node verification
-
-Using the original downloaded `data/raw/palisades_roads.graphml` dataset, we identified two terminal-node candidates associated with the documented boundary roads:
-
-| Road | Candidate node ID |
+| OSM node ID | Outbound road or roads |
 |---|---|
-| La Mesa Drive | `271821708` |
-| Palisades Drive | `14109380556` |
+| 122569528 | Tramonto Drive |
+| 122569559 | Los Liones Drive |
+| 122610494 | 19th Street |
+| 122614797 | 15th Street |
+| 122685798 | 22nd Street, Georgina Avenue |
+| 122685848 | 21st Street |
+| 122685849 | 21st Place |
+| 122767028 | 3rd Street |
+| 122767050 | 12th Street |
+| 122773778 | Montana Avenue, 14th Street |
+| 122773809 | Ocean Avenue |
+| 122785644 | 24th Street |
+| 122790227 | 4th Street, Washington Avenue |
+| 122790243 | 10th Street |
+| 122790246 | Washington Avenue, 11th Street |
+| 122857915 | Allenford Avenue, 26th Street |
+| 122919066 | California Avenue, 5th Street |
+| 122919070 | 6th Street |
+| 122919077 | California Avenue, 9th Street |
+| 122925012 | Lincoln Boulevard, Wilshire Boulevard |
+| 122990191 | Alta Avenue, 16th Street |
+| 123082461 | West Sunset Boulevard |
+| 123138338 | 7th Street, Wilshire Boulevard |
+| 123224920 | Carlyle Avenue, 20th Street |
+| 123257603 | 17th Street |
+| 123257609 | Marguerita Avenue, 18th Street |
+| 536314583 | 23rd Street, West San Vicente Boulevard |
+| 6031886275 | Pacific Coast Highway |
+| 9416815557 | Pacific Coast Highway, Palisades Beach Road |
+| 10076396238 | Idaho Avenue, 2nd Street |
+| 12489336559 | Unnamed road |
+| 13593901464 | Euclid Street, Idaho Avenue |
+| 14109380556 | Palisades Drive |
 
-These candidates each have one neighboring intersection in the saved directed network.
+All 33 exit nodes are included in `CANDIDATE_EXITS` in
+`evacuation_network.py`. The boundary-crossing verification
+reproduced the configured exit set without missing or
+unexpected nodes.
 
-Using these two nodes as candidate exits, a directed reachability check reproduced the reported result: 811 of 813 residential starting nodes could reach at least one candidate, while 2 could not.
+### Excluded candidates
 
-These node IDs were reconstructed from the saved network and have not been confirmed as the exact exits selected during the original larger-network analysis. The La Mesa Drive candidate has no incoming road edges in the saved graph and therefore cannot serve as a reachable destination from other intersections.
+La Mesa Drive (node 271821708) was excluded because it has
+no incoming directed road edges in the original network.
 
-The candidates are modeling assumptions, not officially designated or verified safe wildfire evacuation routes.
+An additional 13 geographically internal nodes in the larger
+simplified network were absent from the original snapshot.
+They had no direct connections to shared nodes or directed
+reachability from snapshot nodes within the larger network's
+induced internal subgraph. They were therefore excluded from
+the retained evacuation model.
+
+### Limitations
+
+The study area is approximately six kilometers across and
+extends into parts of Santa Monica, including residential
+streets near Montana Avenue, Lincoln Boulevard, and Wilshire
+Boulevard. Residential origins therefore represent the full
+downloaded study area, not exclusively Pacific Palisades.
+
+The exit-selection method depends on the retained OpenStreetMap
+topology and OSMnx graph simplification. It does not guarantee
+that every physical boundary-crossing road has been identified.
+
+The baseline model uses nonbinding artificial connections
+between the selected exit nodes and the super-sink. It does
+not directly impose the capacities of roads continuing
+outside the study area.
+
+These exit nodes represent modeled boundary destinations,
+not officially designated shelters or verified safe wildfire
+evacuation routes.
 
 ## E1: Ford-Fulkerson vs Edmonds-Karp
 
@@ -172,7 +278,7 @@ The synthetic experiments use six network sizes (30, 100, 300, 1,000, 2,000, and
 
 The Pacific Palisades experiment uses the fixed road-network snapshot at `data/palisades_roads_snapshot.graphml`, derived from the OpenStreetMap dataset in Issue #10.
 
-In the expanded synthetic experiments, Edmonds-Karp was faster in 40 of the 54 configurations. Its advantage was more noticeable on larger networks: at 3,000 nodes, the median execution times across configurations were 91.3830 ms for Ford-Fulkerson and 17.6776 ms for Edmonds-Karp, approximately a 5.2-fold difference. On the augmented Pacific Palisades evacuation network, both algorithms returned a maximum flow of 1,600 cars/hour. Ford-Fulkerson had a median execution time of 1.0188 ms, compared with 1.4002 ms for Edmonds-Karp. The augmented network contains 876 nodes and 3,115 edges, including artificial super-source and super-sink connections.
+In the expanded synthetic experiments, Edmonds-Karp was faster in 40 of the 54 configurations. Its advantage was more noticeable on larger networks: at 3,000 nodes, the median execution times across configurations were 93.2655 ms for Ford-Fulkerson and 17.4741 ms for Edmonds-Karp, approximately a 5.34-fold difference. On the updated Pacific Palisades evacuation network with 33 exits, both algorithms returned a maximum flow of 45,600 cars/hour. Ford-Fulkerson had a median execution time of 17.5581 ms, compared with 27.8347 ms for Edmonds-Karp. Both algorithms used 55 augmenting paths. In the first measured run, Ford-Fulkerson scanned 193,480 edges and Edmonds-Karp scanned 330,769 edges. The augmented network contains 876 nodes and 3,121 edges, including artificial super-source and super-sink connections. These measurements describe performance on the tested inputs and do not establish worst-case time complexity.
 
 ## E2: Road Closure Analysis
 
@@ -191,11 +297,36 @@ The program automatically saves two files in `results/e2/`:
 - `e2_road_closures.csv` — Results for all 2,303 road closures.
 - `e2_top_closures.png` — Graph showing the 10 closures with the greatest capacity loss.
 
-The baseline maximum flow was 1,600 cars/hour. Closing either road edge 4154 or 4284 individually reduced the modeled maximum flow to zero, a loss of 1,600 cars/hour. Road 4284 belonged to the original minimum cut, while road 4154 did not belong to the particular minimum cut returned by the algorithm.
+The updated baseline maximum flow was 45,600 cars/hour.
+Of the 2,303 individual directed-road closures tested, 56 reduced
+maximum flow and 2,247 produced no capacity loss.
 
-We also compared these roads with the original minimum cut. Some roads outside the minimum cut caused the same capacity loss as roads inside it.
+The selected minimum cut contained 55 directed road edges, all of
+which reduced maximum flow when closed individually. Road edges
+3870, 4154, and 4284 produced the largest capacity loss of 1,600
+cars/hour, reducing maximum flow to 44,000 cars/hour.
 
-These results use estimated road capacities and an augmented evacuation network connecting 811 reachable residential starting nodes to one provisional candidate exit through artificial super-terminal connections. The candidate exit has not been verified as a safe evacuation destination. Each physical directed edge was closed independently; simultaneous closures, actual traffic demand, congestion, travel times, and fire progression were not modeled. The results describe idealized network throughput rather than actual evacuation performance.
+The largest individual closure loss was approximately 3.51% of
+the baseline maximum flow. No individual directed-road closure
+reduced maximum flow to zero.
+
+Road 4154 was outside the selected minimum cut but caused the
+same capacity loss as road 4284, which belonged to that cut.
+Additional NetworkX verification confirmed that both roads belong
+to minimum cuts of capacity 45,600. These roads are consecutive
+Palisades Drive segments with capacities of 1,600 cars/hour each.
+
+These results partly support H2. All roads in the selected minimum
+cut reduced maximum flow when closed. However, the only damaging
+closure outside the selected cut belonged to an alternative minimum
+cut. No damaging closure outside every minimum cut was demonstrated.
+
+The augmented evacuation network connects 785 reachable residential
+origins to 33 modeled boundary exits. Each physical directed edge
+was closed independently. Simultaneous closures, actual traffic
+demand, congestion, travel times, and fire progression were not
+modeled. The results describe idealized network throughput rather
+than actual evacuation performance.
 
 ## E3: Best Road to Widen
 
@@ -217,11 +348,36 @@ The program saves three files in `results/e3/`:
 - `e3_synthetic.csv` — Results from two small test networks.
 - `e3_widening_comparison.png` — Graph comparing the synthetic networks.
 
-The augmented Pacific Palisades evacuation network had a baseline maximum flow of 1,600 cars/hour. None of the 2,303 individual directed-road widenings increased maximum flow. Widening minimum-cut road edge 4284 from 1,600 to 2,400 cars/hour also produced zero gain, indicating that increasing one road's capacity does not necessarily improve overall network throughput.
+The updated evacuation network had a baseline maximum flow
+of 45,600 cars/hour. Of the 2,303 individual directed-road
+widenings tested, 54 increased maximum flow and 2,249 produced
+no improvement.
 
-In the synthetic tests, widening a single bottleneck improved maximum flow by 800 cars per hour. However, widening one of two equal bottlenecks did not improve it.
+All 54 beneficial road widenings increased maximum flow by
+800 cars/hour, resulting in a maximum flow of 46,400 cars/hour.
+All 54 belonged to the selected minimum cut.
 
-These results show that widening a minimum-cut road does not always increase maximum flow. Other bottlenecks may still limit the network.
+However, the selected minimum cut contained 55 directed road
+edges. Widening road 4284 from 1,600 to 2,400 cars/hour produced
+zero improvement because road 4154 remained a limiting
+bottleneck along the same Palisades Drive corridor.
+
+Additional NetworkX verification confirmed that roads 4154
+and 4284 belong to minimum cuts of equal capacity, demonstrating
+the existence of multiple minimum cuts.
+
+In the synthetic tests, widening a single bottleneck improved
+maximum flow by 800 cars/hour. However, widening one of two
+equal bottlenecks did not improve maximum flow.
+
+These results support H3. Minimum-cut membership is a useful
+guide for identifying widening candidates, but it does not
+guarantee an increase in maximum flow. Brute-force evaluation
+reveals whether alternative minimum cuts prevent improvement.
+
+The widening results represent hypothetical capacity changes
+within the simplified network model, not recommendations
+based on engineering feasibility or actual traffic conditions.
 
 ## Road-Capacity Sensitivity Analysis
 
@@ -248,9 +404,124 @@ The script saves its results to `results/capacity_sensitivity.csv`.
 | Measurement | Baseline | Road-type scenario |
 |---|---:|---:|
 | Nodes | 876 | 876 |
-| Edges | 3,115 | 3,115 |
-| Maximum flow (cars/hour) | 1,600 | 2,000 |
+| Edges | 3,121 | 3,121 |
+| Maximum flow (cars/hour) | 45,600 | 50,800 |
 
-The alternative scenario increased the capacities of 408 physical directed road edges, adding 190,400 cars/hour across their individual capacity values. However, overall maximum flow increased by only 400 cars/hour (25%), illustrating how network bottlenecks constrain throughput.
+The alternative scenario increased the capacities of 408 physical
+directed road edges, adding 190,400 cars/hour across their individual
+capacity values. Overall maximum flow increased by 5,200 cars/hour
+(11.40%), illustrating how network bottlenecks constrain throughput.
 
-These multipliers are illustrative sensitivity assumptions, not Highway Capacity Manual–calibrated estimates. Neither scenario accounts for actual evacuation demand, intersection delays, traffic queues, or wildfire conditions. The original committed road-network snapshot and E1–E3 baseline experiments remain unchanged.
+These multipliers are illustrative sensitivity assumptions, not
+Highway Capacity Manual-calibrated estimates. Neither scenario
+accounts for actual evacuation demand, traffic queues, or wildfire
+conditions.
+
+### Palisades Drive corridor sensitivity
+
+To evaluate the effect of changing capacity along the Palisades
+Drive exit corridor, we modified the capacities of two consecutive
+directed road segments while retaining the other baseline capacities.
+
+To reproduce this experiment, run:
+
+    python experiments/exit_corridor_sensitivity.py
+
+| Capacity per directional lane | Corridor edge capacity | Maximum flow |
+|---:|---:|---:|
+| 600 | 1,200 | 45,200 |
+| 800 | 1,600 | 45,600 |
+| 1,000 | 2,000 | 46,000 |
+| 1,200 | 2,400 | 46,400 |
+
+Results are saved to results/exit_corridor_sensitivity.csv.
+
+Doubling the modeled corridor capacity from 1,200 to 2,400
+cars/hour increased overall maximum flow by approximately 2.65%.
+Unlike the previous single-exit model, the updated network
+does not depend exclusively on the Palisades Drive corridor.
+
+The original committed road-network snapshot remains unchanged.
+E1-E3 and both existing sensitivity experiments were rerun using
+the updated 33-exit evacuation model.
+
+### HCM-informed intersection sensitivity
+
+The HCM-informed scenario introduces illustrative capacity
+constraints at signalized intersections. Each signalized
+intersection uses one assumed directional lane, a saturation
+flow of 1,900 cars/hour/lane, and a green-time ratio of 0.5,
+resulting in a modeled intersection capacity of 950 cars/hour.
+
+The resulting maximum flow was 44,300 cars/hour, approximately
+2.85% below the unrestricted baseline of 45,600 cars/hour.
+
+These assumptions are illustrative and are not calibrated
+against measured intersection traffic or signal timing data.
+
+### Outbound boundary-capacity sensitivity
+
+The baseline model uses unrestricted artificial connections
+between the 33 boundary exit nodes and the super-sink.
+
+To investigate this assumption, we preserved 47 directed
+outbound road connections in:
+
+`data/palisades_exit_connections.csv`
+
+This dataset records exit nodes, outside destination nodes,
+road names, lane attributes, coordinates, and estimated
+outbound capacities.
+
+The sensitivity experiment aggregates outbound road capacities
+at each exit and introduces a capacity-limited connection
+to an artificial outside node before adding the super-sink.
+
+To reproduce this experiment offline, run:
+
+    python experiments/outbound_capacity_sensitivity.py
+
+| Measurement | Result |
+|---|---:|
+| Boundary exit nodes | 33 |
+| Directed outbound connections | 47 |
+| Combined estimated outbound capacity | 40,800 |
+| Unrestricted baseline maximum flow | 45,600 |
+| Constrained maximum flow | 36,800 |
+| Capacity reduction | 8,800 |
+| Percentage reduction | 19.30% |
+
+Results are saved to `results/outbound_capacity_sensitivity.csv`.
+
+Ford-Fulkerson, Edmonds-Karp, and NetworkX independently
+returned the same constrained maximum flow of 36,800 cars/hour.
+
+The results demonstrate the sensitivity of modeled evacuation
+throughput to boundary discharge assumptions. The constrained
+scenario is an additional experiment and does not replace
+the E1-E3 baseline results or modify the original snapshot.
+
+The estimated outbound capacities are based on the same
+provisional lane-capacity assumptions as the baseline.
+They do not represent measured evacuation rates, downstream
+congestion, or verified safe evacuation destinations.
+
+### Reproducing Capacity Scenario Results
+
+**Reproduction command (from the repository root):**
+
+    python - <<'PYCODE'
+    from experiments.evacuation_network import build_evacuation_network
+    from evac.edmonds_karp import edmonds_karp
+
+    for scenario in ("baseline", "road_type", "hcm_informed"):
+        network, source, sink = build_evacuation_network(scenario)
+        result = edmonds_karp(network, source, sink)
+        print(f"{scenario}: {result.value:,} cars/hour")
+    PYCODE
+
+**Expected output:**
+
+    baseline: 45,600 cars/hour
+    road_type: 50,800 cars/hour
+    hcm_informed: 44,300 cars/hour

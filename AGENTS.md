@@ -76,17 +76,73 @@ it. A measurement goes in [findings.md](docs/llm-wiki/findings.md) instead.
 
 ## Current state
 
-**30 November 2026: Phase 2 (proposal) is submitted; Phase 3 (final report) is in progress.** The submitted proposal defines our Wildfire Evacuation Planner project in Python. Layer 1 includes maximum-flow algorithms, minimum-cut analysis, road-closure experiments, and road-widening experiments. The fire-spread extension and map application remain stretch goals.
+**1 December 2026: Phase 2 (proposal) is submitted; Phase 3
+(final report) is in progress.** The submitted proposal
+defines our Wildfire Evacuation Planner project in Python.
+Layer 1 includes maximum-flow algorithms, minimum-cut
+analysis, road-closure experiments, and road-widening
+experiments. The fire-spread extension and map application
+remain stretch goals.
 
-Layer 1 algorithms are implemented in `src/evac/`, including Ford-Fulkerson, Edmonds-Karp, minimum cut, and road what-if functions. Their correctness is checked using automated tests, NetworkX reference calculations, and small brute-force examples.
+Layer 1 algorithms are implemented in `src/evac/`, including
+Ford-Fulkerson, Edmonds-Karp, minimum cut, and road what-if
+functions. Their correctness is checked using automated
+tests, NetworkX reference calculations, and small
+brute-force examples.
 
-The Pacific Palisades road data pipeline and experiments E1–E3 have been implemented. The experiments use a shared residential-to-exit evacuation model with 811 reachable residential starting nodes and one provisional candidate exit. The augmented network contains 876 nodes and 3,115 edges. Its baseline maximum flow is 1,600 cars/hour under estimated road-capacity assumptions.
+The Pacific Palisades road data pipeline and experiments
+E1-E3 have been implemented. The experiments use a shared
+residential-to-exit evacuation model with 785 reachable
+residential starting nodes and 33 boundary exit nodes.
 
-E1 compares Ford-Fulkerson and Edmonds-Karp across 54 synthetic network configurations spanning six network sizes (30–3,000 nodes), three random seeds, and three capacity settings, with five repetitions per algorithm per configuration. E2 evaluates individual closures of 2,303 directed roads, and E3 evaluates individual road widenings. An additional road-capacity sensitivity experiment compares the original 1,600 cars/hour baseline against an illustrative road-type scenario producing 2,000 cars/hour. The alternative multipliers are not Highway Capacity Manual–calibrated. Measurements are documented in `docs/llm-wiki/findings.md`, and the Results and Discussion draft is in `report/final/results_discussion.md`.
+The augmented network contains 876 nodes and 3,121 edges.
+Its baseline maximum flow is 45,600 cars/hour under
+estimated road-capacity assumptions.
 
-The updated experiments and documentation are being prepared for review in PR #42. The evacuation results are idealized model outputs, not validated real-world evacuation forecasts. See `docs/plan.md` for project status, decisions, and remaining questions.
+E1 compares Ford-Fulkerson and Edmonds-Karp across 54
+synthetic network configurations spanning six network sizes
+(30-3,000 nodes), three random seeds, and three capacity
+settings, with five repetitions per algorithm per
+configuration.
 
-What has merged is recorded in `CHANGELOG.md`, and current phase status is tracked in `docs/plan.md`.
+E2 evaluates individual closures of 2,303 directed road
+edges. Of these, 56 reduce maximum flow, with a largest
+individual capacity loss of 1,600 cars/hour.
+
+E3 evaluates individual widenings of the same 2,303
+directed road edges. Of these, 54 increase maximum flow
+by 800 cars/hour.
+
+Additional sensitivity experiments evaluate road-type
+capacity multipliers, Palisades Drive corridor capacities,
+signalized-intersection constraints, and outbound
+boundary capacities.
+
+The road-type scenario produces a maximum flow of 50,800
+cars/hour, the HCM-informed scenario produces 44,300
+cars/hour, and the constrained outbound scenario produces
+36,800 cars/hour.
+
+The capacity assumptions are illustrative rather than
+calibrated against measured traffic conditions.
+
+Measurements are documented in `docs/llm-wiki/findings.md`,
+and the Results and Discussion draft is in
+`report/final/results_discussion.md`. The boundary exit
+selection methodology is documented in
+`experiments/README.md`.
+
+The downloaded study area includes parts of Santa Monica.
+The baseline assumes unrestricted discharge at the
+boundary exits, which are not verified safe evacuation
+destinations.
+
+The evacuation results are idealized model outputs,
+not validated real-world evacuation forecasts.
+
+What has merged is recorded in `CHANGELOG.md`, and current
+phase status, decisions, and remaining questions are
+tracked in `docs/plan.md`.
 
 ## Stack
 
