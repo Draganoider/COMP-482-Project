@@ -21,6 +21,10 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
 
 ### Added
 
+- **experiments:** added `experiments/evacuation_network.py`, a shared residential-to-exit evacuation-network builder used by E1–E3. The model connects the reachable residential starting nodes to the boundary exits through artificial super-terminals. @JuanRazoCS1
+- **experiments:** added outbound boundary-capacity sensitivity analysis using preserved outbound road connections. @JuanRazoCS1
+- **tests:** added eight regression tests covering boundary-crossing detection, multiple-exit network construction, signalized exits, and the committed road-network snapshot. @JuanRazoCS1
+- **tests:** added automated tests for evacuation-network construction, reachable residential origins, missing exits, and unreachable residential nodes. @JuanRazoCS1
 - **docs:** `analysis/problem.md`, the precise problem for layer 1 (issue #14): the input
   network, flows and cuts in Kleinberg and Tardos notation, what counts as a correct answer, why
   the super-source and super-sink edges are never in a minimum cut, the brute-force checker's
@@ -51,12 +55,21 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
   `src/evac/what_ifs.py`, using independent network copies and maximum-flow re-solves. Added
   input validation, hand-checked H2 and H3 examples, tests with Ford-Fulkerson and Edmonds-Karp,
   and randomized comparisons against NetworkX. @msoemoe18
+- **report:** drafted the Results and Discussion section for the final report,
+  covering the Pacific Palisades dataset, E1 algorithm comparisons, E2 road
+  closures, E3 road widening, hypotheses H1–H3, and model limitations.
+  Updated `docs/llm-wiki/findings.md` with verified experiment results.
+  @JuanRazoCS1
 
 ### Changed
 
+- **experiments:** expanded the Pacific Palisades evacuation model from one provisional exit to 33 boundary exit nodes identified through 47 outbound connections. Reran E1–E3 and sensitivity experiments, reevaluated H2 and H3, and updated the documentation and final report. @JuanRazoCS1
+- **experiments:** expanded E1 benchmarking to 54 synthetic network configurations spanning six network sizes (30–3,000 nodes), three random seeds, three capacity settings, and five repetitions per algorithm, totaling 540 algorithm executions. Added normalized edge-scan measurements. @JuanRazoCS1
+- **experiments:** updated E1–E3 to use the shared evacuation model, regenerated experiment results, and documented road-capacity assumptions. @JuanRazoCS1
+- **docs:** updated `docs/plan.md`, `AGENTS.md`, `experiments/README.md`, and `docs/llm-wiki/findings.md` to reflect the revised evacuation model and verified results. @JuanRazoCS1
+- **report:** revised the Results and Discussion draft using the expanded benchmarks and updated E2/E3 results. @JuanRazoCS1
 - **docs:** `CONTRIBUTING.md` points to the project board and says which card moves are by hand
   (*In progress*) and which happen on their own. @Draganoider
-
 - **docs:** the proposal is submitted: the plan marks Phase 2 done and records the model it commits
   to (D10) and the milestones (D11), with new open questions on where the homes are (Q10) and the
   milestone dates (Q11). `AGENTS.md`'s *Current state*, the proposal checklist and the team tables
