@@ -15,47 +15,120 @@
 
   <aside id="panel">
     <h1>Evacuating Pacific Palisades</h1>
-    <p class="sub">Max flow from <span id="count-homes">…</span> home intersections to
-      <span id="count-exits">…</span> boundary exits, computed by our Edmonds-Karp in
-      <code>src/evac/</code>.</p>
-
-    <dl id="stats">
-      <div><dt>Max flow</dt><dd id="stat-flow">…</dd></div>
-      <div><dt>Bottleneck roads (min cut)</dt><dd id="stat-cut">…</dd></div>
-      <div><dt>Car routes (flow paths)</dt><dd id="stat-paths">…</dd></div>
-      <div><dt>Roads carrying flow</dt><dd id="stat-roads">…</dd></div>
-    </dl>
-
-    <h2>Legend</h2>
-    <ul id="legend">
-      <li><span class="ramp"></span> Road flow as a share of its capacity (grey: no flow)</li>
-      <li><span class="swatch cut"></span> Minimum-cut road: a bottleneck</li>
-      <li><span class="swatch car"></span> <span id="legend-car">Moving dot: cars on a route</span></li>
-      <li><span class="dot exit"></span> Exit (super-sink side), sized by cars/hour out</li>
-      <li><span class="dot home"></span> Home intersection; ringed if it sends flow</li>
-    </ul>
-
-    <h2>Show</h2>
-    <div id="toggles">
-      <label><input type="checkbox" data-layer="roads" checked> Roads</label>
-      <label><input type="checkbox" data-layer="cut" checked> Bottlenecks</label>
-      <label><input type="checkbox" data-layer="cars" checked> Cars</label>
-      <label><input type="checkbox" data-layer="exits" checked> Exits</label>
-      <label><input type="checkbox" data-layer="homes" checked> Homes</label>
-    </div>
-    <div id="controls">
-      <button id="play" type="button">Pause</button>
-      <label>Speed <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
-      <button id="basemap" type="button">Light map</button>
+    <div id="views" role="tablist">
+      <button type="button" role="tab" data-view="rate" aria-selected="true">Rate (layer 1)</button>
+      <button type="button" role="tab" data-view="time" aria-selected="false">Over time (layer 2)</button>
     </div>
 
-    <p class="note">Car speed on screen is for display only: layer 1 has no travel times. Every
-      number here comes from <code>results/app/network.json</code>, written by
-      <code>experiments/export_app_data.py</code>.</p>
-    <!-- Layer 2 hook: a fire control goes here (see app/README.md, "Adding the fire"). -->
-    <div id="fire-controls" hidden></div>
+    <!-- Layer 1: the max flow in cars per hour. Unchanged from issue #37. -->
+    <section id="view-rate">
+      <p class="sub">Max flow from <span id="count-homes">…</span> home intersections to
+        <span id="count-exits">…</span> boundary exits, computed by our Edmonds-Karp in
+        <code>src/evac/</code>.</p>
+
+      <dl id="stats" class="stats">
+        <div><dt>Max flow</dt><dd id="stat-flow">…</dd></div>
+        <div><dt>Bottleneck roads (min cut)</dt><dd id="stat-cut">…</dd></div>
+        <div><dt>Car routes (flow paths)</dt><dd id="stat-paths">…</dd></div>
+        <div><dt>Roads carrying flow</dt><dd id="stat-roads">…</dd></div>
+      </dl>
+
+      <h2>Legend</h2>
+      <ul id="legend" class="legend">
+        <li><span class="ramp"></span> Road flow as a share of its capacity (grey: no flow)</li>
+        <li><span class="swatch cut"></span> Minimum-cut road: a bottleneck</li>
+        <li><span class="swatch car"></span> <span id="legend-car">Moving dot: cars on a route</span></li>
+        <li><span class="dot exit"></span> Exit (super-sink side), sized by cars/hour out</li>
+        <li><span class="dot home"></span> Home intersection; ringed if it sends flow</li>
+      </ul>
+
+      <h2>Show</h2>
+      <div id="toggles" class="toggles">
+        <label><input type="checkbox" data-layer="roads" checked> Roads</label>
+        <label><input type="checkbox" data-layer="cut" checked> Bottlenecks</label>
+        <label><input type="checkbox" data-layer="cars" checked> Cars</label>
+        <label><input type="checkbox" data-layer="exits" checked> Exits</label>
+        <label><input type="checkbox" data-layer="homes" checked> Homes</label>
+      </div>
+      <div id="controls">
+        <button id="play" type="button">Pause</button>
+        <label>Speed <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
+        <button class="basemap" type="button">Light map</button>
+      </div>
+
+      <p class="note">Car speed on screen is for display only: layer 1 has no travel times. Every
+        number here comes from <code>results/app/network.json</code>, written by
+        <code>experiments/export_app_data.py</code>.</p>
+    </section>
+
+    <!-- Layer 2: the time-expanded max flow, step by step, with E4's fires (issue #47). -->
+    <section id="view-time" hidden>
+      <p class="sub">The most cars that reach an exit within <span class="tl-horizon">…</span>,
+        <span class="tl-cars-per-home">…</span> cars at each of <span class="tl-homes">…</span>
+        homes, tracked step by step: the time-expanded max flow of <code>src/evac/</code>, as in E4.</p>
+
+      <div class="pickers">
+        <label>Scenario <select id="tl-scenario"></select></label>
+        <label>Schedule <select id="tl-solver"></select></label>
+      </div>
+
+      <dl class="stats">
+        <div><dt>Cars out now</dt><dd id="tl-out">…</dd></div>
+        <div><dt>Out by <span class="tl-horizon">…</span></dt><dd id="tl-total">…</dd></div>
+        <div><dt>Driving</dt><dd id="tl-driving">…</dd></div>
+        <div><dt>Held at intersections</dt><dd id="tl-queued">…</dd></div>
+        <div><dt>Still at home</dt><dd id="tl-home">…</dd></div>
+        <div><dt>Full roads this step</dt><dd id="tl-full">…</dd></div>
+      </dl>
+
+      <h2>Legend</h2>
+      <ul class="legend">
+        <li><span class="swatch car-tl"></span> <span id="tl-legend-car">Moving dot: a group of cars on its route</span></li>
+        <li><span class="dot queue"></span> Cars held where their next road is full (sized by cars)</li>
+        <li><span class="dot held"></span> Cars held although the road ahead had room</li>
+        <li><span class="ramp"></span> Cars entering a road this step, as a share of what it takes</li>
+        <li><span class="swatch cut"></span> Road on the time-expanded minimum cut at this step</li>
+        <li><span class="swatch closed"></span> Road closed by the fire</li>
+        <li><span class="swatch fire"></span> Burning (bright) and burnt (dark) 100 m cells</li>
+        <li><span class="dot home"></span> Home whose cars all get out; <span class="dot left"></span> home this flow leaves cars at</li>
+        <li><span class="dot exit"></span> Exit, sized by cars out through it by the horizon</li>
+      </ul>
+
+      <h2>Show</h2>
+      <div id="tl-toggles" class="toggles">
+        <label><input type="checkbox" data-layer="roads" checked> Roads</label>
+        <label><input type="checkbox" data-layer="cut" checked> Bottlenecks</label>
+        <label><input type="checkbox" data-layer="cars" checked> Cars</label>
+        <label><input type="checkbox" data-layer="queues" checked> Queues</label>
+        <label><input type="checkbox" data-layer="homes" checked> Homes</label>
+        <label><input type="checkbox" data-layer="exits" checked> Exits</label>
+        <label><input type="checkbox" data-layer="fire" checked> Fire</label>
+      </div>
+      <div class="row"><button class="basemap" type="button">Light map</button></div>
+
+      <p class="note">Time runs in <b><span class="tl-step">45</span> s steps</b> up to a
+        <b><span class="tl-horizon">24 min</span> horizon</b> (plan D16), with an assumed
+        <span class="tl-cars-per-home">10</span> cars per home (D17). A car's position inside a
+        step is drawn evenly along the road, for display only. The max flow gets the most cars out
+        by the horizon but doesn't prefer leaving early, so where cars wait is one schedule that
+        achieves it, and the two solvers' schedules differ; the minimum cut is the same for both.
+        Every number comes from <code>results/app/timeline_*.json</code>, written by
+        <code>experiments/export_app_timeline.py</code>.</p>
+    </section>
   </aside>
 
+  <div id="timebar" hidden>
+    <button id="tl-play" type="button">Play</button>
+    <input id="tl-slider" type="range" min="0" max="1440" step="1" value="0" aria-label="Time">
+    <span id="tl-clock">0:00</span>
+    <label>Speed <select id="tl-speed">
+      <option value="30">30×</option>
+      <option value="60" selected>60×</option>
+      <option value="120">120×</option>
+    </select></label>
+  </div>
+
   <script src="/static/app.js"></script>
+  <script src="/static/timeline.js"></script>
 </body>
 </html>
