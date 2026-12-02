@@ -52,6 +52,75 @@ and sensitivity measurements were generated using the revised
 `528b8e2`. The original implementation commits listed below
 are retained for historical traceability. The updated model and results are recorded in commit `cd20cd6`.
 
+### Fresh-clone rerun of every experiment (2026-12-02)
+
+**Hypothesis:** none; issue #29 checks that the README alone takes a newcomer from clone to the
+recorded results, and that every rerun reproduces them.
+**Commands:** the README's *Setup*, then `pytest`, `ruff check .` and every command in its
+*Running the experiments* table, each run once, one after another, from the repository root.
+**Commit:** `874bf9a` (test after pull request #42) for setup, tests and the seven commands from
+`fetch_roads.py` to `outbound_capacity_sensitivity.py`; then `d4ea590` (after pull request #43,
+the map app) for the tests again and `export_app_data.py`.
+**Machine:** AMD Ryzen AI 9 HX 370 (12 cores, 24 threads), 31 GiB RAM, Windows 11 Home
+(10.0.26300), Python 3.14.3, in a new virtual environment. Plugged in when checked after the runs;
+not a quiet machine (the desktop app and other applications were open). Only one operating
+system was available for this check.
+**Inputs:** a new `gh repo clone` into an empty folder, a new `.venv`, and
+`pip install -e ".[dev]"` (OSMnx 2.2.0, NetworkX 3.7, matplotlib 3.11.2, pytest 9.2.0,
+ruff 0.17.6). Committed inputs and seeds only; the live OpenStreetMap download for
+`fetch_roads.py`.
+**Result:** wall time with PowerShell's `Measure-Command`, and how the output compares with the
+committed file, line endings ignored.
+
+| Step | Wall time | Outcome |
+|---|---:|---|
+| `gh repo clone` | 2.5 s | |
+| `python -m venv .venv` | 19.4 s | |
+| `pip install -e ".[dev]"` | 246.5 s | Installed with no errors |
+| `pytest` at `874bf9a` | 39.8 s | 280 passed (pytest reports 36.0 s) |
+| `pytest` at `d4ea590` | 9.4 s | 301 passed (pytest reports 7.6 s). Why the first run was slower was not investigated |
+| `ruff check .` | 0.2 s | All checks passed, at both commits |
+| `e1_max_flow.py` | 252.8 s | All four CSVs match on every column except the times: the 54 configurations' max flows, the 540 runs' augmenting paths and edges scanned, and the Palisades runs (max flow 45,600; 55 augmenting paths for each algorithm; 193,480 and 330,769 edges scanned). `e1_operations.png` and `e1_augmenting_paths.png` came out byte-identical; `e1_max_flow.png` differs, as its times do |
+| `e2_road_closures.py` | 230.0 s | `e2_road_closures.csv` identical (2,303 rows); plot byte-identical |
+| `e3_best_road_to_widen.py` | 137.0 s | `e3_widening_gains.csv` (2,303 rows) and `e3_synthetic.csv` identical; plot byte-identical |
+| `capacity_sensitivity.py` | 3.3 s | Identical: 45,600 and 50,800. The README's plain command works; the `PYTHONPATH=src:experiments` prefix in the entry below isn't needed |
+| `exit_corridor_sensitivity.py` | 3.8 s | Identical: 45,200, 45,600, 46,000 and 46,400 |
+| `outbound_capacity_sensitivity.py` | 3.3 s | Identical: 45,600 unrestricted, 36,800 constrained, 40,800 outbound limit |
+| `fetch_roads.py` | 546.2 s | Ran; see below |
+| `export_app_data.py` (at `d4ea590`) | 4.0 s | `results/app/network.json` byte-identical |
+
+The HCM-informed snippet in the entry of that name below, run from the root of the same clone,
+printed 45,600, 50,800 and 44,300 cars/hour, as recorded.
+
+E1's times are a single run on a different machine and are not comparable with the Mac table
+below; this run's median of the nine configuration medians, Ford-Fulkerson against Edmonds-Karp,
+was 0.1489 against 0.2315 ms at 30 nodes, and 569.9270 against 100.4939 ms at 3,000 nodes, with
+Edmonds-Karp faster in 41 of the 54 configurations (40 on the Mac). On the Palisades network the
+medians were 91.3948 ms for Ford-Fulkerson and 149.6647 ms for Edmonds-Karp, so Ford-Fulkerson
+was faster there, as on the Mac.
+
+`fetch_roads.py` downloaded today's OpenStreetMap data into `data/raw/palisades_roads.graphml`.
+Read with NetworkX and compared with `data/palisades_roads_snapshot.graphml`: the same 874 nodes
+and 2,303 directed edges, no node attribute changed, and every edge's capacity the same. 33 edges
+differ: 16 list their `lanes` values in another order and 16 their `name` values, and one
+`length` differs in the last digit (below 1e-9 m). Lane lists get the default lane count whatever
+their order, so no capacity changes. Its other output matches what is recorded: 1,198 edges with
+lane data and 1,105 without, and the same 47 boundary crossings (inside and outside node) as
+`data/palisades_exit_connections.csv`, so the same 33 exits. **OpenStreetMap has not changed
+in this area since the snapshot (2026-11-21) in any way the model uses.** The script now
+reports 813 residential nodes, 812 of them reaching an exit and 1 not; the 811 and 2 in the
+2026-11-21 entry below came from the earlier two-exit selection. The 812 include the 27
+residential nodes that are themselves exits, which the model leaves out: 812 − 27 = 785, the
+model's origins.
+
+**What it shows:** following only the README, a fresh clone installs, passes its tests and
+reproduces every recorded value of E1–E3, the three sensitivity runs and the map-app export.
+The README gaps found on the way (PowerShell's execution policy, running from the root, how long
+each command takes, the CRLF noise in `git status` on Windows) are fixed in the pull request for
+issue #29.
+**Caveats:** one machine and one operating system. Each command was run once, so the times are
+single measurements, not medians. The OpenStreetMap comparison holds for 2026-12-02 only.
+
 
 ### Flow decomposition of the baseline max flow (2026-12-02)
 
