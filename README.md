@@ -56,6 +56,7 @@ Every experiment runs with one command and writes its tables and plots to `resul
 | Road-Capacity Sensitivity | Compares alternative road-capacity assumptions | `python experiments/capacity_sensitivity.py` | `results/capacity_sensitivity.csv` |
 | Exit-Corridor Sensitivity | Evaluates Palisades Drive corridor capacities | `python experiments/exit_corridor_sensitivity.py` | `results/exit_corridor_sensitivity.csv` |
 | Outbound-Capacity Sensitivity | Evaluates limited discharge at boundary exits | `python experiments/outbound_capacity_sensitivity.py` | `results/outbound_capacity_sensitivity.csv` |
+| Map App Data | Decomposes the baseline max flow into home-to-exit routes and exports roads, flows, the minimum cut and the routes for the map app | `python experiments/export_app_data.py` | `results/app/network.json` |
 
 The current evacuation model connects 785 reachable residential origins to 33
 boundary exit nodes identified through 47 outbound road connections. E1–E3
@@ -67,6 +68,18 @@ and boundary exits are not verified safe evacuation destinations.
 See [experiments/README.md](experiments/README.md) for methodology, results,
 and limitations.
 
+
+## The map app
+
+Layer 3: a map of the max flow on the real network, with roads coloured by flow, the min-cut
+roads highlighted and cars moving along the decomposed routes. It only shows what `src/evac/`
+computes. One command, after `pip install -e ".[app]"`:
+
+```bash
+python app/server.py              # opens http://127.0.0.1:8000/
+```
+
+[app/README.md](app/README.md) has the details and screenshots.
 
 ## Tests
 

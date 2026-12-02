@@ -21,6 +21,13 @@ What is still to do is in the issue tracker and the [plan](docs/plan.md#status),
 
 ### Added
 
+- **app:** the map app (layer 3, issue #37, D15): `python app/server.py` serves a MapLibre and
+  deck.gl map of the real network with roads coloured by flow and capacity, the minimum-cut
+  roads highlighted, the homes and exits, and cars moving along the decomposed routes, all read
+  from `results/app/network.json`; the `.[app]` extra adds FastAPI and Uvicorn, and `/api/fire`
+  is the documented hook for layer 2's fire. @Draganoider
+- **algorithms:** `src/evac/decompose.py`, flow decomposition into *s*–*t* paths (Kleinberg and Tardos 7.1) in O(*VE*), removing and reporting any flow cycles, with tests that the paths add back up to every road's flow and to the max flow on random networks; the draft analysis is `analysis/max-flow.md` section 5 (issue #36). @Draganoider
+- **experiments:** `experiments/export_app_data.py` writes the real network's roads, capacities, Edmonds-Karp flows, minimum-cut roads, homes, exits and decomposed car routes to `results/app/network.json` for the map app (issue #36). @Draganoider
 - **experiments:** added `experiments/evacuation_network.py`, a shared residential-to-exit evacuation-network builder used by E1–E3. The model connects the reachable residential starting nodes to the boundary exits through artificial super-terminals. @JuanRazoCS1
 - **experiments:** added outbound boundary-capacity sensitivity analysis using preserved outbound road connections. @JuanRazoCS1
 - **tests:** added eight regression tests covering boundary-crossing detection, multiple-exit network construction, signalized exits, and the committed road-network snapshot. @JuanRazoCS1

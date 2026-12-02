@@ -130,3 +130,65 @@ at most 2*E* · *V*/2 = *VE* augmentations.
 **Which wins?** Ford-Fulkerson's bound grows with the flow value, Edmonds-Karp's does not. When
 *f*\* is small compared with *VE*, Ford-Fulkerson can be faster. Experiment E1 tests both bounds
 with the two counters.
+
+## 5. Flow decomposition (draft)
+
+*Draft for the Algorithms Lead to check (issue #36). Implemented in `src/evac/decompose.py`; it
+turns the max flow into the car routes the map app draws.*
+
+**Problem.** Given a flow *f* from *s* to *t* with no flow into *s* or out of *t*, write it as
+*s*–*t* paths *P*<sub>1</sub>, …, *P*<sub>*k*</sub> and cycles *C*<sub>1</sub>, …,
+*C*<sub>*m*</sub>, each with an amount *a* ≥ 1, so that every road's flow is the sum of the amounts
+of the paths and cycles that use it. Kleinberg and Tardos §7.1 use this to show a flow's value is
+carried by *s*–*t* paths; Cormen et al. call it the flow decomposition lemma.
+
+**Decompose**
+**Input:** the network, *s*, *t* and a flow *f*
+**Output:** the paths and the cycles, each with its amount
+
+```
+1   Walk(start, stop_at_t):
+2       W ← (start)
+3       loop:
+4           u ← the last node of W
+5           if stop_at_t and u = t:
+6               a ← min of f(e) over the roads of W
+7               subtract a from every road of W; record path W with amount a
+8               W ← (start)
+9           else if no road out of u carries flow: return     (only happens when W = (start))
+10          else:
+11              e = (u, v) ← a road out of u with f(e) > 0
+12              if v is already on W:
+13                  C ← the part of W from v, plus e
+14                  a ← min of f(e) over C; subtract a from every road of C; record cycle C, a
+15                  cut W back to end at v
+16              else: append e and v to W
+
+17  Walk(s, stop_at_t = true)                                 (the paths)
+18  for each node u that still has a road with flow out:
+19      Walk(u, stop_at_t = false)                            (what is left: cycles)
+```
+
+**Why it works.** Subtracting the same *a* from every road of a path from *s* to *t*, or of a
+cycle, keeps conservation at every node other than *s* and *t*, and *a* is the smallest flow on
+it, so no road goes negative. So *f* stays a flow throughout. A walk never gets stuck: every node
+it reaches other than *s* was entered by a road with flow, so by conservation it has a road out
+with flow. Each path lowers the flow out of *s* by its amount and each cycle leaves it unchanged,
+so when line 17 returns, the paths' amounts sum to *ν*(*f*). After that, *s* and *t* carry nothing
+and every other node is balanced, so what is left is a circulation, and lines 18–19 remove it
+as cycles. At the end every road carries 0, so the recorded amounts on each road sum to its flow.
+Every amount is a whole number ≥ 1, because the flows are whole numbers and each walk only uses
+roads with flow > 0.
+
+**Running time: O(*V* · *E*).** Each path or cycle subtracts its smallest flow, so it empties at
+least one road for good: there are at most *E* paths and cycles together. Between two of them, a
+walk is at most *V* nodes long (a repeated node ends it as a cycle), so walking costs O(*V*) per
+path or cycle, O(*VE*) in all. Finding "a road out of *u* with flow" uses a pointer into *u*'s
+roads that only moves forward, because a road whose flow reaches 0 never gets flow back: that
+costs O(*E*) over the whole run. The code counts walk steps in `steps`.
+
+**What the code adds.** Lines 18–19 make the decomposition total even when the flow has cycles; the
+flows our max-flow algorithms return have none into *s* or out of *t*, which the code checks
+before it starts, along with capacity and conservation. Which paths come out depends on the
+order of each node's roads, so the decomposition is one of many valid ones; the map app shows the
+one this order gives.

@@ -1,0 +1,37 @@
+html, body { margin: 0; height: 100%; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+#map { position: absolute; inset: 0; }
+
+#panel {
+  position: absolute; top: 12px; left: 12px; width: 300px; max-height: calc(100% - 48px);
+  overflow-y: auto; padding: 14px 16px; border-radius: 10px;
+  background: rgba(18, 20, 28, 0.88); color: #e8e8ef; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+#panel h1 { font-size: 17px; margin: 0 0 4px; }
+#panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #9aa0b4; margin: 14px 0 6px; }
+#panel .sub, #panel .note { color: #b4b8c8; font-size: 12px; margin: 0; }
+#panel .note { margin-top: 12px; }
+#panel code { font-size: 11px; color: #d8dcf0; }
+
+#stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
+#stats div { background: rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 6px 8px; }
+#stats dt { font-size: 11px; color: #9aa0b4; }
+#stats dd { margin: 2px 0 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+#legend { list-style: none; padding: 0; margin: 0; font-size: 12px; }
+#legend li { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.ramp { flex: none; width: 36px; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, rgb(70, 130, 255), rgb(255, 214, 60), rgb(255, 120, 30)); }
+.swatch { flex: none; width: 36px; height: 6px; border-radius: 3px; }
+.swatch.cut { background: rgb(255, 40, 120); box-shadow: 0 0 6px rgb(255, 40, 120); }
+.swatch.car { width: 10px; height: 10px; border-radius: 50%; margin: 0 13px; background: rgb(255, 236, 90); }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin: 0 13px; }
+.dot.exit { background: rgb(40, 220, 130); border: 2px solid #fff; width: 8px; height: 8px; }
+.dot.home { background: rgb(150, 200, 255); }
+
+#toggles { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
+#controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; flex-wrap: wrap; }
+#controls input[type=range] { width: 80px; vertical-align: middle; }
+button { background: #2c3142; color: #e8e8ef; border: 1px solid #454b60; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover { background: #383e52; }
+
+.deck-tooltip { font-size: 12px !important; line-height: 1.4; }
