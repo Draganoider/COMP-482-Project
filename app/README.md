@@ -4,9 +4,10 @@ Layer 3, the presentation: a map of Pacific Palisades that shows the evacuation 
 algorithms compute. It has two views, switched by the tabs at the top of the panel:
 
 - **Rate (layer 1)**: the layer 1 max flow in cars per hour, its minimum cut and its routes.
-- **Over time (layer 2)**: the evacuation step by step on layer 2's time-expanded network, with
-  cars leaving the homes, the intersections where they queue, the roads that are full at each
-  step and, in two scenarios, E4's spreading fire and the roads it closes (issue #47).
+- **Over time (layer 2)**: the evacuation playing out on layer 2's time-expanded network, with
+  cars leaving the homes, the traffic jams where they wait, the exits they leave by, a clock, a
+  cars-out bar, a chart and a line saying what is happening and, in two scenarios, E4's spreading
+  fire and the roads it closes (issues #47 and #49).
 
 It only displays what the Python code in `src/evac/` computes, so the report's analysis describes
 everything the demo shows (plan D7). The stack is decision D15 in the
@@ -60,49 +61,80 @@ travel-time model and no number should be read from it.
 
 ## Over time view (layer 2)
 
-![No fire, 15 minutes in: queues (red) at the south-eastern and north-eastern exits, where the
-road ahead is full](screenshots/timeline-no-fire-queues.png)
+![The eastern fire in calm air, playing from the start to 14 minutes: cars leave the homes, jams
+grow and shrink, exits flash as cars reach them, and the fire spreads and closes roads](screenshots/timeline.gif)
 
-![The eastern fire in calm air at 12 minutes: closed roads edged in orange, and cars held behind
-them in red](screenshots/timeline-fire-east-queues.png)
+![No fire, 3:20 in: the clock and the cars-out bar at the top, the biggest jam named in the "Now"
+line and circled on the map, and the chart of cars at home, driving, waiting and out under the
+timeline](screenshots/timeline-no-fire-jams.png)
 
-![The western fire under a Santa Ana wind at 13 minutes: the burnt area and the roads it has
-closed](screenshots/timeline-fire-west-closed-roads.png)
+![The eastern fire in calm air at 12 minutes: the burnt area, the roads it has closed in red, and
+jams at the western exits](screenshots/timeline-fire-east.png)
 
-The time slider runs over the 24-minute horizon in 45-second steps (D16); Play runs it at 60
-model seconds per second (30x and 120x in the menu). Pick a **scenario** (no fire, or one of
-E4's fires) and a **schedule** (the solver whose max flow is shown).
+![The end of the no-fire scenario: 4,000 of 7,850 cars out; the homes still holding cars are the
+ones far from the exits](screenshots/timeline-end.png)
+
+Press **Play**: the 24-minute horizon (45 s steps, D16) plays in one minute at the default 24×
+(12×, 48× and 96× in the menu); drag the slider or click the chart to jump. Pick a **scenario**:
+no fire, or one of E4's fires. The view is built for someone seeing it for the first time
+(issue #49), so by default it shows only four things, with a legend in plain words:
 
 | On the map | What it is | Where the number comes from |
 |---|---|---|
-| Cyan dots | A group of cars (10 here: one home's) on its route from the decomposition, at its place at this time | `src/evac/decompose.py` on the time-expanded flow; the step each car enters and leaves each road is the model's |
-| Red circles with a glow | Cars held at an intersection whose next road can take no more cars this step (full, or closed by the fire): a queue. Sized by cars | Holdover flow (`src/evac/time_expanded.py`) and the next road copy's flow and capacity |
-| Purple rings | Cars the flow holds at an intersection although the road ahead had room | Holdover flow |
-| Road colour | Cars entering the road this step as a share of what it takes per step, blue to orange; dull blue: cars on it, none entering; grey: empty | Flow on the road's copies in the time-expanded network |
-| Pink glowing roads | Road copies on the time-expanded minimum cut at this step: the roads that limit how many cars get out | `src/evac/min_cut.py` on the time-expanded network |
-| Orange-edged black roads | Roads the fire has closed | `road_closing_times` in `src/evac/fire.py`, through E4 |
-| Orange to brown squares | 100 m cells the fire has reached, bright when it has just arrived | `fire_arrival_times` in `src/evac/fire.py`, through E4 |
-| White dot with an orange ring | The ignition point | E4's `IGNITIONS` |
-| Blue and pink dots | Homes whose cars all get out by 24 minutes, and homes this flow leaves cars at | The flow on each home's supply edge |
-| Green circles | Exits, sized by cars out through each by 24 minutes | The flow into *t* |
-| Panel numbers | Cars out now and by 24 minutes, driving, held (blocked), still at home, full roads and cut roads this step | Per-step totals in the export |
+| Cyan dots | A group of 10 cars (one home's) on its route, leaving home, waiting and reaching its exit at the model's steps | `src/evac/decompose.py` on the time-expanded flow |
+| Red circles | A traffic jam: cars waiting at an intersection because the road ahead can take no more cars this step (full, or closed by the fire). They grow and shrink with the number of cars | Holdover flow (`src/evac/time_expanded.py`) and the next road copy's flow and capacity |
+| Green circles | Exits, growing with the cars out through each so far; a ring flashes out as each group of cars reaches one | The flow into *t*, per step |
+| Blue dots | Homes that still have cars waiting to leave; grey once they are empty | The flow on each home's supply and holdover edges |
+| Orange to brown squares, red roads | With a fire: the 100 m cells it has reached, and the roads it has closed (each glows as it closes) | `fire_arrival_times` and `road_closing_times` in `src/evac/fire.py`, through E4 |
+
+Around the map:
+
+- **Top:** a big clock, an *X of 7,850 cars out* bar (the tick marks the most the roads can get
+  out by 24 minutes), and a **"Now" line** that says what is happening: the evacuation order, the
+  first cars out, the biggest jam with its OpenStreetMap road name and size (circled on the map),
+  a main road the fire closes, and the end. The export writes one line per step (`story` in
+  `export_app_timeline.py`, from that step's numbers); the page only shows the current one.
+- **Bottom:** the timeline and a stacked chart of the cars at home, driving, waiting at a
+  junction and out at every step, with a playhead.
+
+**More layers and the numbers** (closed by default) adds: **busy roads** (cars on a road as a
+share of the most it holds at once, its per-step capacity times its travel time in steps; this
+replaced #47's cars *entering* a road per step, which flickered), **bottleneck roads** (the
+time-expanded minimum cut at this step), **schedule slack** (cars held although the road ahead
+had room, purple), the **schedule** picker and the panel numbers.
+
+![More layers on the western fire at 10 minutes: busy roads from blue to orange and the
+bottleneck roads in pink](screenshots/timeline-more-layers.png)
 
 **Read it with this in mind.**
 
 - **Only about half the cars get out** (4,000 of 7,850 with no fire), because E4 assumes 10 cars
   at every home (D17) and the horizon is 24 minutes (D16). Those are illustrative assumptions,
   not data, and the panel says so.
-- **The max flow maximises the cars out by 24 minutes and nothing else.** It doesn't prefer
-  leaving early, so when and where cars wait is one schedule that reaches the maximum, not a
-  forecast. The two solvers show this: Ford-Fulkerson's flow holds up to 1,440 cars at
-  intersections with no fire, Edmonds-Karp's at most 90, for the same 4,000 cars out
-  ([findings.md](../docs/llm-wiki/findings.md), 2026-12-02). Red circles (the road ahead is
-  full) are the queues worth reading; purple ones are slack in the schedule.
-- **The minimum cut doesn't depend on the schedule**: both solvers give the same cut (the
-  residual graph's reachable set is the same for every max flow), and the tests check it.
-- **Display only:** a car's position within a step is drawn moving evenly along its road (the
-  model knows only the step it enters a road and the step it arrives); burnt cells fade from
-  orange to brown over 6 minutes; dot sizes and colours.
+- **The max flow maximises the cars out by 24 minutes and nothing else**, so when and where cars
+  wait is one schedule that reaches the maximum, not a forecast. The two solvers show this: the
+  default is Edmonds-Karp's schedule; Ford-Fulkerson's (under *More layers*) holds far more cars
+  at intersections for the same cars out ([findings.md](../docs/llm-wiki/findings.md)).
+- **Loops are drawn as waits (D19).** A time-expanded max flow can drive a group of cars round a
+  block and back instead of holding it at an intersection: the same thing to the model, but it
+  looks like traffic. The export replaces every such loop by waiting where it starts, if the
+  intersection stays open (`wait_instead_of_loops`): a max flow with the same cars out at every
+  step and the same minimum cut, which the tests check. The panel says how many loops each
+  schedule had.
+- **The minimum cut doesn't depend on the schedule**: both solvers give the same cut, and the
+  tests check it.
+- **Display only:** the model moves in whole 45 s steps. Between two steps, every count, circle
+  size and road colour is interpolated linearly from the two steps' exported values; a group of
+  cars drives at one even pace between the places the model makes it wait (it leaves, waits and
+  gets out at exactly the model's steps); a burning cell grows in over its first minute and fades
+  from orange to brown over the next six; exits flash for 24 model seconds per group of cars. The
+  page says so under the legend.
+
+Before #49 the view snapped to new values once per step, coloured roads by the cars entering them
+each step, showed 11 legend items and drew Ford-Fulkerson's schedule by default:
+
+![The view before issue #49, at the start of the no-fire scenario: 300 roads already orange and an
+11-item legend](screenshots/timeline-before-start.png)
 
 ## How it works
 
@@ -113,14 +145,16 @@ experiments/export_app_data.py      ->  results/app/network.json     ->  app/ser
 experiments/export_app_timeline.py  ->  results/app/timeline_*.json  ->   /api/timelines,        timeline.js: time view
   (E4's network and fires; src/evac:     (per step: road copy and         /api/timeline/
    Ford-Fulkerson, Edmonds-Karp, min     holdover flows, cut; routes,     {scenario}/{solver})
-   cut, decomposition)                   fire; 220-330 KB each)
+   cut, decomposition, loops as waits,   fire, one "now" line per step;
+   story lines)                          230-340 KB each)
 ```
 
 - `app/server.py` serves the page and the data files, and runs an export first if its files are
   missing. It computes nothing itself.
 - `app/static/app.js` draws the rate view and runs the clock; `app/static/timeline.js` draws the
-  time view. They turn the numbers into colours, widths and positions; they compute no flows,
-  cuts, routes or fire.
+  time view. They turn the numbers into colours, widths and positions, and the time view
+  interpolates them between steps for display; they compute no flows, cuts, routes, fire or
+  story lines.
 - `experiments/export_app_timeline.py` imports E4's own functions (network, speeds, fires,
   supply, step and horizon) rather than copying their constants, so the map shows E4's model. It
   reads each road copy back to its road through `TimeExpanded.road_copy_of`, which
@@ -141,5 +175,10 @@ same shape of data as `/api/timeline`.
 
 ## Screenshots
 
-Taken in a browser at 1280 × 800 and saved as 800 × 500 PNGs.
+The rate view's were taken in a browser at 1280 × 800 and saved as 800 × 500 PNGs. The time
+view's (`timeline-*.png`, issue #49) were taken at 1366 × 800 in headless Microsoft Edge driven
+over the DevTools protocol, seeking with `Timeline.seek(seconds)` from the page's console, and
+saved as 256-colour PNGs; `timeline.gif` is 211 such frames 4 model seconds apart (the eastern
+fire in calm air, 0 to 14 minutes), cropped to the map and scaled to 48 %. `timeline-before-*.png` show the view
+as #47 left it, for comparison. `?layers=busy,cut,slack` in the URL turns the extra layers on.
 Retake them when the map changes.

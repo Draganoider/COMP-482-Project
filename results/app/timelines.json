@@ -20,7 +20,7 @@
    "file": "timeline_east_calm_ford_fulkerson.json",
    "scenario": "east_calm",
    "solver": "ford_fulkerson",
-   "fire_label": "Fire east, calm",
+   "fire_label": "Fire in the east, calm air",
    "solver_label": "Ford-Fulkerson",
    "cars_out": 3970
   },
@@ -28,7 +28,7 @@
    "file": "timeline_east_calm_edmonds_karp.json",
    "scenario": "east_calm",
    "solver": "edmonds_karp",
-   "fire_label": "Fire east, calm",
+   "fire_label": "Fire in the east, calm air",
    "solver_label": "Edmonds-Karp",
    "cars_out": 3970
   },
@@ -36,7 +36,7 @@
    "file": "timeline_west_santa_ana_ford_fulkerson.json",
    "scenario": "west_santa_ana",
    "solver": "ford_fulkerson",
-   "fire_label": "Fire west, santa ana",
+   "fire_label": "Fire in the west, Santa Ana wind",
    "solver_label": "Ford-Fulkerson",
    "cars_out": 3400
   },
@@ -44,7 +44,7 @@
    "file": "timeline_west_santa_ana_edmonds_karp.json",
    "scenario": "west_santa_ana",
    "solver": "edmonds_karp",
-   "fire_label": "Fire west, santa ana",
+   "fire_label": "Fire in the west, Santa Ana wind",
    "solver_label": "Edmonds-Karp",
    "cars_out": 3400
   }

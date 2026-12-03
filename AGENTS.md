@@ -93,7 +93,8 @@ residential intersections and shelters at the roads that leave the study area
 *Results and discussion* draft in `report/final/`. The rest of the final report is still to write. The map app (layer 3)
 has two views: layer 1's max flow as car routes (`src/evac/decompose.py`) with its bottlenecks
 (D15), and the evacuation over time on layer 2's time-expanded network, with queues, full roads
-and E4's fires, from `experiments/export_app_timeline.py` (D18).
+and E4's fires, from `experiments/export_app_timeline.py` (D18), played smoothly with a clock, a
+cars-out bar, a chart and a "what's happening" line (D19).
 
 Layer 2's fire model and time-expanded network are implemented (`src/evac/fire.py`,
 `src/evac/time_expanded.py`), with experiment E4 (D16) and drafts of their analysis pages for the

@@ -9,6 +9,7 @@ the same sums must hold, so the map never shows a car twice or loses one. Rerun
 """
 
 import json
+import math
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -214,3 +215,172 @@ def test_both_solvers_agree_on_the_cars_out_and_the_cut():
         pytest.skip("results/app/timelines.json has not been generated")
     for results in by_scenario.values():
         assert all(r == results[0] for r in results)
+
+
+# --- Loops drawn as waits (issue #49, plan D19) -------------------------------------------------
+
+
+def test_a_loop_becomes_waiting_where_it_starts():
+    # h -> a -> h -> b -> x: the car drives a -> h and back; it should wait at h for two steps.
+    nodes = ["s", ("h", "supply"), ("h", 0), ("a", 1), ("h", 2), ("b", 3), ("x", 4), "t"]
+    edges = [10, 11, 12, 13, 14, 15, 16]
+    holdovers = {("h", 0): 100, ("h", 1): 101, ("b", 3): 102}
+    new_nodes, new_edges, replaced = export_app_timeline.wait_instead_of_loops(
+        nodes, edges, holdovers
+    )
+    assert replaced == 1
+    assert new_nodes == [
+        "s",
+        ("h", "supply"),
+        ("h", 0),
+        ("h", 1),
+        ("h", 2),
+        ("b", 3),
+        ("x", 4),
+        "t",
+    ]
+    assert new_edges == [10, 11, 100, 101, 14, 15, 16]
+
+
+def test_a_loop_stays_if_the_intersection_closes_meanwhile():
+    nodes = ["s", ("h", "supply"), ("h", 0), ("a", 1), ("h", 2), ("x", 3), "t"]
+    edges = [10, 11, 12, 13, 14, 15]
+    holdovers = {("h", 0): 100}  # no (h, 1) -> (h, 2): the fire closed h at step 1
+    assert export_app_timeline.wait_instead_of_loops(nodes, edges, holdovers) == (
+        nodes,
+        edges,
+        0,
+    )
+
+
+def looping_instance():
+    """A home next to a slow exit road and a block it can drive round: a max flow may send cars
+    round the block (h -> a -> h) instead of holding them at h."""
+    roads = [
+        TimedRoad("h", "x", 60 * 2, 1),  # 2 cars per step to the shelter
+        TimedRoad("h", "a", 60 * 5, 1),
+        TimedRoad("a", "h", 60 * 5, 1),
+    ]
+    return roads, ["h"], ["x"], {"h": 9}
+
+
+@pytest.mark.parametrize("solver", [ford_fulkerson, edmonds_karp])
+@pytest.mark.parametrize("instance", [small_instance, looping_instance])
+@pytest.mark.parametrize("horizon", [3, 5, 8])
+def test_unlooped_routes_are_still_a_max_flow(solver, instance, horizon):
+    roads, homes, shelters, supply = instance()
+    expanded = build_time_expanded(roads, homes, shelters, horizon, STEP, supply)
+    result = max_cars_out(expanded, solver)
+    raw = export_app_timeline.timeline(expanded, result, roads)
+    data = export_app_timeline.timeline(expanded, result, roads, unloop=True)
+    value = result.value
+    # Same cars out by every step, the same minimum cut, and every count adds up.
+    assert [s["out"] for s in data["steps"]] == [s["out"] for s in raw["steps"]]
+    assert [s["cut"] for s in data["steps"]] == [s["cut"] for s in raw["steps"]]
+    assert data["cut_capacity"] == value == sum(r["cars"] for r in data["routes"])
+    for step in data["steps"]:
+        waiting = sum(c for _, c in step["at_home"]) + sum(c for _, c in step["queued"])
+        assert waiting + step["driving"] + step["out"] == value
+        for i, cars in step["entering"]:
+            assert cars <= data["road_capacity_per_step"][i]
+        # Every cut road copy is still full: a cut edge is saturated by every max flow.
+        entering = dict(map(tuple, step["entering"]))
+        for i in step["cut"]:
+            assert entering[i] == data["road_capacity_per_step"][i]
+    # Routes chain road to road forward in time, and never come back to an intersection.
+    for route in data["routes"]:
+        at, previous = route["home"], 0
+        visited = [at]
+        for i, depart, arrive in route["legs"]:
+            assert roads[i].tail == at and previous <= depart < arrive <= horizon
+            at, previous = roads[i].head, arrive
+            visited.append(at)
+        assert at == route["exit"] and len(set(visited)) == len(visited)
+    assert data["loops_replaced"] >= 0 and raw["loops_replaced"] == 0
+
+
+def test_a_looping_max_flow_is_drawn_waiting():
+    # Edmonds-Karp sends cars round the block here; drawn unlooped, they wait at h instead.
+    roads, homes, shelters, supply = looping_instance()
+    expanded = build_time_expanded(roads, homes, shelters, 6, STEP, supply)
+    result = max_cars_out(expanded, edmonds_karp)
+    raw = export_app_timeline.timeline(expanded, result, roads)
+    data = export_app_timeline.timeline(expanded, result, roads, unloop=True)
+    raw_roads = sum(len(r["legs"]) * r["cars"] for r in raw["routes"])
+    new_roads = sum(len(r["legs"]) * r["cars"] for r in data["routes"])
+    assert raw_roads > new_roads and data["loops_replaced"] == 4  # the raw flow drives loops
+    assert all(len(r["legs"]) == 1 for r in data["routes"])  # straight down h -> x
+
+
+# --- What the committed export says, step by step (issue #49) -----------------------------------
+
+
+def network_roads():
+    path = RESULTS / "network.json"
+    if not path.exists():
+        pytest.skip("results/app/network.json has not been generated")
+    return {r["id"]: r for r in json.loads(path.read_text(encoding="utf-8"))["roads"]}
+
+
+def test_committed_routes_wait_instead_of_driving_loops(exported):
+    roads = network_roads()
+    for route in exported["routes"]:
+        visited = [route["home"]]
+        for road, _depart, _arrive in route["legs"]:
+            assert roads[road]["from"] == visited[-1]
+            visited.append(roads[road]["to"])
+        assert visited[-1] == route["exit"]
+        assert len(set(visited)) == len(visited), "a route still drives a loop"
+
+
+def test_exits_and_jams_add_up(exported):
+    previous = 0
+    for step in exported["steps"]:
+        arrived = sum(c for _, c in step["exits"])
+        assert step["out"] - previous == arrived  # cars reaching an exit at this step
+        previous = step["out"]
+        by_node = Counter()
+        for node, _road, cars in step["waiting_for"]:
+            by_node[node] += cars
+        assert dict(by_node) == dict(map(tuple, step["blocked"]))
+    shelters = dict(map(tuple, exported["shelters"]))
+    total = Counter()
+    for step in exported["steps"]:
+        total.update(dict(map(tuple, step["exits"])))
+    assert {x: c for x, c in shelters.items() if c} == dict(total)
+
+
+def test_the_story_names_real_jams_and_events(exported):
+    roads = network_roads()
+    steps, story, meta = exported["steps"], exported["story"], exported["meta"]
+    assert len(story) == len(steps)
+    assert story[0]["kind"] == "start" and story[-1]["kind"] == "end"
+    assert f"{meta['cars_out']:,} of {meta['cars_at_homes']:,} cars are out" in story[-1]["text"]
+    closing_steps = set()
+    if exported["fire"]:
+        step_s = meta["step_seconds"]
+        closing_steps = {
+            min(len(steps) - 1, math.ceil(minutes * 60 / step_s - 1e-9))
+            for _road, minutes, _last in exported["fire"]["road_closing"]
+        }
+    first_out = next(k for k, s in enumerate(steps) if s["out"])
+    for k, line in enumerate(story):
+        assert line["text"] and line["kind"] in {"start", "out", "fire", "jam", "flow", "end"}
+        if line["kind"] == "jam":
+            # The biggest jam at this step, at the junction and road the data names.
+            biggest = max(cars for _, _, cars in steps[k]["waiting_for"])
+            assert line["cars"] == biggest >= export_app_timeline.JAM_MIN_CARS
+            assert [line["node"], line["road"], line["cars"]] in steps[k]["waiting_for"]
+            assert line["at"] == exported["nodes"][str(line["node"])]
+            name = roads[line["road"]]["name"]
+            assert not name or name in line["text"]
+            assert f"{line['cars']:,} cars" in line["text"]
+        elif line["kind"] == "fire":
+            assert exported["fire"] is not None
+            recent = range(k - export_app_timeline.EVENT_STEPS + 1, k + 1)
+            assert any(j in closing_steps for j in recent)
+        elif line["kind"] == "out":
+            assert first_out <= k < first_out + export_app_timeline.EVENT_STEPS
+            assert f"{steps[first_out]['out']:,} cars are out" in line["text"]
+        elif line["kind"] == "flow":
+            assert f"{steps[k]['out']:,} out so far" in line["text"]

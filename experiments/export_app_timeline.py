@@ -15,10 +15,20 @@ Each file holds:
 - per step: the cars entering and driving each road (the flow on its road copies), the road
   copies on the minimum cut, and the cars waiting at each intersection (the flow on its holdover
   edges), split into cars still at home and cars that have left home and are held on the way;
+- per step, too: the cars reaching each exit, and the road each blocked car waits to drive onto;
 - the cars out by each step, each road's per-step capacity, every home's cars and the cars the
   flow sends from it, and the timed route of every group of cars in the decomposition;
 - with a fire: its arrival time in every grid cell it reaches by the horizon (src/evac/fire.py)
-  and each road's closing time.
+  and each road's closing time;
+- one "what's happening now" line per step (`story`): the biggest jam with its OpenStreetMap road
+  name, the first cars out, a main road the fire closes, read from that step's numbers, so the
+  map only picks the line for the step it shows (issue #49).
+
+Loops are drawn as waits (plan D19). A time-expanded max flow can drive a group of cars round a
+block and back instead of holding it at an intersection, which looks like traffic on the map.
+With UNLOOP, every route's loops are replaced by waiting where they start
+(`wait_instead_of_loops`), and everything above is read from the flow those routes add up to: a
+max flow with the same cars out at every step and the same minimum cut.
 
 Every number comes from src/evac/ through E4's own functions (experiments/e4_fire_cost.py),
 which this script imports rather than copies, so the map shows E4's model. Roads are named by
@@ -35,6 +45,7 @@ no more cars at that step (its road copy is full, or the fire has closed it) is 
 """
 
 import json
+import math
 import sys
 import time
 from collections import defaultdict
@@ -70,25 +81,101 @@ SOLVERS = {
     "ford_fulkerson": ("Ford-Fulkerson", ford_fulkerson),  # E4's solver (D16)
     "edmonds_karp": ("Edmonds-Karp", edmonds_karp),
 }
+WIND_LABELS = {"calm": "calm air", "santa_ana": "Santa Ana wind"}
 SUPPLY = "10_per_home"  # E4's finite supply (D17)
 HORIZON_MIN = e4.HORIZONS_MIN[-1]  # E4's longest horizon, 24 minutes (D16)
 DECIMALS = 5  # coordinates to about a metre, as in export_app_data.py
+# Draw every route's loops as waits (plan D19): a time-expanded max flow can drive cars round a
+# block instead of holding them, which looks like traffic but is the same as waiting.
+UNLOOP = True
 
 
 def scenario_file(scenario, solver, output_dir=OUTPUT_DIR):
     return Path(output_dir) / f"timeline_{scenario}_{solver}.json"
 
 
-def timeline(expanded, result, roads_t):
+def _is_holdover(network, expanded, e):
+    """(v, k) -> (v, k + 1) and not a road copy: a loop road can also join v to itself."""
+    u, v = network.tail(e), network.head(e)
+    return (
+        e not in expanded.road_copy_of
+        and isinstance(u, tuple)
+        and isinstance(v, tuple)
+        and isinstance(u[1], int)
+        and isinstance(v[1], int)
+        and u[0] == v[0]
+        and v[1] == u[1] + 1
+    )
+
+
+def wait_instead_of_loops(nodes, edges, holdover_edge):
+    """A route with every loop in space replaced by waiting where the loop starts.
+
+    `nodes` and `edges` are one path of the decomposition (s, (home, "supply"), (home, 0), ...,
+    (exit, k), t). Where the route leaves intersection v at step k and comes back to v at step
+    k' > k, it is sent instead along the holdover edges (v, k) -> (v, k + 1) -> ... -> (v, k'),
+    if they all exist (the intersection is open the whole time). The rest of the route, and so
+    the step it reaches its exit, is unchanged. Holdover edges carry any number of cars, and the
+    route now uses only fewer road copies, so the flow it adds up to is still a feasible flow of
+    the same value: a max flow, with the same cars out by every step. Returns the new nodes and
+    edges and the number of loops replaced.
+    """
+    out_nodes, out_edges = list(nodes[:3]), list(edges[:2])
+    replaced = 0
+    i = 2  # nodes[2] = (home, 0); the last node is t and nodes[-2] the exit
+    while i < len(nodes) - 1:
+        v, k = nodes[i]
+        last = max(j for j in range(i, len(nodes) - 1) if nodes[j][0] == v)
+        waits = [holdover_edge.get((v, step)) for step in range(k, nodes[last][1])]
+        if last > i and all(e is not None for e in waits):
+            for step, e in zip(range(k + 1, nodes[last][1] + 1), waits, strict=True):
+                out_edges.append(e)
+                out_nodes.append((v, step))
+            replaced += 1
+            i = last
+        if i < len(nodes) - 1:
+            out_edges.append(edges[i])
+            out_nodes.append(nodes[i + 1])
+        i += 1
+    return out_nodes, out_edges, replaced
+
+
+def timeline(expanded, result, roads_t, unloop=False):
     """Read a solved time-expanded network back per step, per road and per intersection.
 
     `roads_t` are the TimedRoads given to `build_time_expanded`; road i is reported as i, and an
     intersection by its node id. Returns plain Python values (see the module docstring), every
     count straight from the flow, its decomposition or the minimum cut.
+
+    With `unloop`, every loop a route drives (leaving an intersection and coming back to it) is
+    replaced by waiting at that intersection (`wait_instead_of_loops`), and everything is read
+    from the flow those routes add up to: a max flow of the same value, with the same cars out by
+    every step and the same minimum cut (plan D19). Without it, the solver's own flow is read.
     """
     network = expanded.network
     horizon = expanded.horizon
-    flow = result.flow
+
+    decomposition = decompose_flow(network, expanded.s, expanded.t, result.flow)
+    if decomposition.cycles:
+        raise RuntimeError("a time-expanded flow has no cycles: time only moves forward")
+    holdover_edge = {
+        network.tail(e): e for e in network.edges() if _is_holdover(network, expanded, e)
+    }
+    holdover_ids = set(holdover_edge.values())
+    paths, loops, unlooped_routes = [], 0, 0
+    for p in decomposition.paths:
+        nodes, edges = list(p.nodes), list(p.edges)
+        if unloop:
+            nodes, edges, replaced = wait_instead_of_loops(nodes, edges, holdover_edge)
+            loops += replaced
+            unlooped_routes += 1 if replaced else 0
+        paths.append((p.amount, nodes, edges))
+    flow = defaultdict(int)
+    for amount, _nodes, edges in paths:
+        for e in edges:
+            flow[e] += amount
+    if not unloop and any(flow[e] != result.flow[e] for e in network.edges()):
+        raise RuntimeError("the decomposition doesn't add up to the flow")
 
     entering = [defaultdict(int) for _ in range(horizon + 1)]
     on_road = [defaultdict(int) for _ in range(horizon + 1)]
@@ -96,28 +183,16 @@ def timeline(expanded, result, roads_t):
     for e, (i, k) in expanded.road_copy_of.items():
         copy_cap[(i, k)] = network.capacity(e)
         f = flow[e]
+        if f > copy_cap[(i, k)]:
+            raise RuntimeError(f"road copy {e} carries more than its capacity")
         if f:
             entering[k][i] += f
             for step in range(k, k + roads_t[i].travel_steps):
                 on_road[step][i] += f
 
-    def is_holdover(e):
-        # (v, k) -> (v, k + 1) and not a road copy: a loop road can also join v to itself.
-        u, v = network.tail(e), network.head(e)
-        return (
-            e not in expanded.road_copy_of
-            and isinstance(u, tuple)
-            and isinstance(v, tuple)
-            and isinstance(u[1], int)
-            and isinstance(v[1], int)
-            and u[0] == v[0]
-            and v[1] == u[1] + 1
-        )
-
     holdover = [defaultdict(int) for _ in range(horizon + 1)]
-    for e in network.edges():
-        if flow[e] and is_holdover(e):
-            node, k = network.tail(e)
+    for (node, k), e in holdover_edge.items():
+        if flow[e]:
             holdover[k][node] += flow[e]
 
     cut = min_cut(network, result, expanded.s)
@@ -127,42 +202,45 @@ def timeline(expanded, result, roads_t):
         if e in expanded.road_copy_of:
             i, k = expanded.road_copy_of[e]
             cut_copies[k].append(i)
+            if flow[e] != network.capacity(e):
+                raise RuntimeError("a road copy on the minimum cut must be full in a max flow")
         elif network.tail(e)[1] == "supply":
             cut_homes.append(network.tail(e)[0])  # every car of this home gets out
         else:
             raise RuntimeError(f"unexpected edge {e} on the time-expanded minimum cut")
 
-    decomposition = decompose_flow(network, expanded.s, expanded.t, flow)
-    if decomposition.cycles:
-        raise RuntimeError("a time-expanded flow has no cycles: time only moves forward")
-
     at_home = [defaultdict(int) for _ in range(horizon + 1)]
     queued = [defaultdict(int) for _ in range(horizon + 1)]
     blocked = [defaultdict(int) for _ in range(horizon + 1)]
+    # Blocked cars by the road they wait for: [step][(node, road)] -> cars.
+    waiting_for = [defaultdict(int) for _ in range(horizon + 1)]
+    exit_arrivals = [defaultdict(int) for _ in range(horizon + 1)]
     routes = []
-    for p in decomposition.paths:
-        home = p.nodes[1][0]  # s -> (home, "supply") -> (home, 0) -> ...
+    for amount, nodes, edges in paths:
+        home = nodes[1][0]  # s -> (home, "supply") -> (home, 0) -> ...
         legs, waits = [], []
-        for e in p.edges:
+        for e in edges:
             if e in expanded.road_copy_of:
                 i, k = expanded.road_copy_of[e]
                 legs.append([i, k, k + roads_t[i].travel_steps])
-            elif is_holdover(e):
+            elif e in holdover_ids:
                 node, k = network.tail(e)
                 waits.append((node, k, len(legs)))  # node, step, legs driven before it
         for node, k, driven in waits:
             if driven == 0:
-                at_home[k][node] += p.amount
+                at_home[k][node] += amount
                 continue
-            queued[k][node] += p.amount
+            queued[k][node] += amount
             if driven < len(legs):
                 nxt = legs[driven][0]
                 cap = copy_cap.get((nxt, k))  # None: no copy leaves at k (closed by the fire)
                 if cap is None or entering[k][nxt] >= cap:
-                    blocked[k][node] += p.amount
-        exit_node, out_step = p.nodes[-2]
+                    blocked[k][node] += amount
+                    waiting_for[k][(node, nxt)] += amount
+        exit_node, out_step = nodes[-2]
+        exit_arrivals[out_step][exit_node] += amount
         routes.append(
-            {"home": home, "exit": exit_node, "cars": p.amount, "out_step": out_step, "legs": legs}
+            {"home": home, "exit": exit_node, "cars": amount, "out_step": out_step, "legs": legs}
         )
 
     for k in range(horizon + 1):
@@ -182,7 +260,11 @@ def timeline(expanded, result, roads_t):
 
     steps = []
     out = cars_out_by_step(expanded, result)
+    total = 0
     for k in range(horizon + 1):
+        total += sum(exit_arrivals[k].values())
+        if total != out[k]:
+            raise RuntimeError(f"the routes' exit steps don't match the flow into t at step {k}")
         steps.append(
             {
                 "step": k,
@@ -198,6 +280,9 @@ def timeline(expanded, result, roads_t):
                 "at_home": pairs(at_home[k]),
                 "queued": pairs(queued[k]),
                 "blocked": pairs(blocked[k]),
+                # [node, road, cars]: blocked cars by the road they wait to drive onto.
+                "waiting_for": [[v, i, c] for (v, i), c in sorted(waiting_for[k].items())],
+                "exits": pairs(exit_arrivals[k]),  # [exit, cars reaching it at this step]
                 "cut": sorted(cut_copies[k]),
             }
         )
@@ -206,6 +291,8 @@ def timeline(expanded, result, roads_t):
         "value": result.value,
         "supply": supply,
         "paths": len(decomposition.paths),
+        "loops_replaced": loops,
+        "routes_unlooped": unlooped_routes,
         "cut_capacity": cut.capacity,
         "cut_homes": sorted(cut_homes),
         "steps": steps,
@@ -253,6 +340,157 @@ def fire_data(grid, proj, fire_run, ignition, wind_name, roads, horizon_min):
     }
 
 
+UNNAMED = {
+    "residential": "a side street",
+    "service": "a service road",
+    "unclassified": "a side road",
+}
+MAJOR = {"motorway", "trunk", "primary", "secondary", "tertiary"}  # OSM highway classes
+EVENT_STEPS = 2  # a fire or first-exit line stays up this many steps (90 s of model time)
+JAM_MIN_CARS = 20  # the biggest hold is called a jam from this many cars
+
+
+def road_label(data):
+    """A road's OpenStreetMap name, joined as network.json joins it, or a plain description;
+    and whether it is a main road (OSM highway class in MAJOR, or a link to one)."""
+    highway = data.get("highway", "")
+    highway = highway if isinstance(highway, str) else highway[0]
+    major = highway.removesuffix("_link") in MAJOR
+    name = data.get("name", "")
+    if name:
+        return (name if isinstance(name, str) else " / ".join(name)), major
+    if highway.endswith("_link"):
+        return "a ramp", major
+    return UNNAMED.get(highway, "an unnamed road"), major
+
+
+def _named(label):
+    return not label.startswith(("a ", "an "))
+
+
+def story(steps, meta, roads, exit_names, node_position, fire, step_seconds):
+    """One line per step that says what is happening, for the map's "now" line.
+
+    Every number in a line is read from `steps` (the timeline at that step), `meta` and `fire`;
+    the browser only shows the line for the step it is at. `roads[road]` gives a road's "name",
+    whether it is a "major" road, the "section" it is one direction of, and the [lon, lat] "at"
+    its middle; `exit_names[node]` names an exit by the road most of its cars arrive on, and
+    `node_position(node)` is a node's [lon, lat]. A line is {"text", "kind", "at"}; a jam line
+    also carries the "node", "road" and "cars" it names, so a test can check them.
+
+    What a step's line says, first match wins: the start and the end; a fire or first-exit
+    event in the last EVENT_STEPS steps if a main road closed or cars first got out; the
+    biggest jam if it holds at least JAM_MIN_CARS cars; any other road the fire closed; else the
+    cars on the road and out so far.
+    """
+    n = len(steps)
+    total, homes = meta["cars_at_homes"], meta["homes"]
+    out_by_t, horizon_min = meta["cars_out"], meta["horizon_min"]
+
+    closing = defaultdict(list)  # step -> roads the fire closes during it
+    if fire is not None:
+        for road, minutes, _last in fire["road_closing"]:
+            closing[min(n - 1, math.ceil(minutes * 60 / step_seconds - 1e-9))].append(road)
+    closed_sections = set()
+    fire_line = {}  # step -> (line, a main road closed)
+    for k in range(n):
+        if not closing[k]:
+            continue
+        closed_sections.update(roads[r]["section"] for r in closing[k])
+        ranked = sorted(
+            closing[k], key=lambda r: (not roads[r]["major"], not _named(roads[r]["name"]), r)
+        )
+        names = list(dict.fromkeys(roads[r]["name"] for r in ranked))
+        what = (
+            names[0]
+            if len(names) == 1
+            else f"{names[0]} and {len(names) - 1} other road{'s' * (len(names) > 2)}"
+        )
+        so_far = len(closed_sections)
+        fire_line[k] = (
+            {
+                "text": f"The fire closes {what}: {so_far:,} road "
+                f"section{'s' * (so_far != 1)} closed so far.",
+                "kind": "fire",
+                "at": roads[ranked[0]]["at"],
+            },
+            roads[ranked[0]]["major"],
+        )
+
+    first_out = next((k for k, s in enumerate(steps) if s["out"]), None)
+    lines, event = [], None
+    for k, s in enumerate(steps):
+        if k == 0:
+            text = (
+                f"The evacuation order goes out: {total:,} cars at {homes:,} homes head for the "
+                f"exits. The roads can get {out_by_t:,} of them out in {horizon_min} minutes."
+            )
+            if fire is not None:
+                wind = (
+                    "in calm air" if fire["wind"] == "calm" else "with a Santa Ana wind behind it"
+                )
+                text += f" A fire has started in the {fire['ignition']}, {wind}."
+            lines.append({"text": text, "kind": "start", "at": None})
+            continue
+        if k == n - 1:
+            lines.append(
+                {
+                    "text": f"{horizon_min} minutes: {s['out']:,} of {total:,} cars are out. The "
+                    f"other {s['at_home_total']:,} are still at home: the exit roads can't take "
+                    "more cars in that time.",
+                    "kind": "end",
+                    "at": None,
+                }
+            )
+            continue
+        if k == first_out:
+            exits = s["exits"]
+            node = max(exits, key=lambda x: (x[1], -x[0]))[0]
+            event = (
+                k,
+                {
+                    "text": f"The first {s['out']:,} cars are out, through {len(exits)} exits "
+                    f"such as {exit_names[node]}.",
+                    "kind": "out",
+                    "at": node_position(node),
+                },
+            )
+        elif k in fire_line and fire_line[k][1]:
+            event = (k, fire_line[k][0])
+        if event is not None and k - event[0] < EVENT_STEPS:
+            lines.append(event[1])
+            continue
+        jams = s["waiting_for"]
+        if jams:
+            node, road, cars = max(jams, key=lambda j: (j[2], -j[0], -j[1]))
+            if cars >= JAM_MIN_CARS:
+                lines.append(
+                    {
+                        "text": f"Biggest jam now: {cars:,} cars waiting for room on "
+                        f"{roads[road]['name']}.",
+                        "kind": "jam",
+                        "at": node_position(node),
+                        "node": node,
+                        "road": road,
+                        "cars": cars,
+                    }
+                )
+                continue
+        if k in fire_line:
+            lines.append(fire_line[k][0])
+            continue
+        lines.append(
+            {
+                "text": f"{s['driving']:,} cars on the road"
+                + (f", {s['held']:,} waiting at junctions" if s["held"] else "")
+                + f" and {s['out']:,} out so far.",
+                "kind": "flow",
+                "at": None,
+            }
+        )
+    return lines
+
+
 def solve_scenario(scenario, solver, loaded, fires):
     """Build E4's time-expanded network for `scenario`, solve it with `solver` and read it back
     with `timeline`. Returns the expanded network, the max flow, the roads and the timeline."""
@@ -281,7 +519,8 @@ def solve_scenario(scenario, solver, loaded, fires):
     started = time.perf_counter()
     result = max_cars_out(expanded, SOLVERS[solver][1])
     solve_s = time.perf_counter() - started
-    return expanded, result, roads_t, timeline(expanded, result, roads_t), solve_s
+    data = timeline(expanded, result, roads_t, unloop=UNLOOP)
+    return expanded, result, roads_t, data, solve_s
 
 
 def export_scenario(scenario, solver, loaded, fires, grid):
@@ -296,6 +535,7 @@ def export_scenario(scenario, solver, loaded, fires, grid):
         for field in ("entering", "on_road"):
             step[field] = [[2 * i, cars] for i, cars in step[field]]
         step["cut"] = [2 * i for i in step["cut"]]
+        step["waiting_for"] = [[v, 2 * i, cars] for v, i, cars in step["waiting_for"]]
     for route in data["routes"]:
         route["legs"] = [[2 * i, a, b] for i, a, b in route["legs"]]
     capacity = {str(2 * i): c for i, c in enumerate(data["road_capacity_per_step"])}
@@ -317,39 +557,78 @@ def export_scenario(scenario, solver, loaded, fires, grid):
     for route in data["routes"]:
         out_at[route["exit"]] += route["cars"]
 
+    def position(v):
+        return [round(graph.nodes[v]["x"], DECIMALS), round(graph.nodes[v]["y"], DECIMALS)]
+
+    info = {}
+    for i, r in enumerate(roads):
+        u, v, edge_key = r["id"]
+        name, major = road_label(graph.edges[r["id"]])
+        (x1, y1), (x2, y2) = position(u), position(v)
+        middle = [round((x1 + x2) / 2, DECIMALS), round((y1 + y2) / 2, DECIMALS)]
+        info[2 * i] = {
+            "name": name,
+            "major": major,
+            "section": (min(u, v), max(u, v), edge_key),
+            "at": middle,
+        }
+
+    # An exit is named after the road most of its cars arrive by (or any named road into it).
+    arrive_by = defaultdict(lambda: defaultdict(int))
+    for route in data["routes"]:
+        if route["legs"]:
+            arrive_by[route["exit"]][route["legs"][-1][0]] += route["cars"]
+    exit_names = {}
+    for x in shelters:
+        into = sorted(arrive_by[x].items(), key=lambda rc: (-rc[1], rc[0]))
+        named = [info[r]["name"] for r, _ in into if _named(info[r]["name"])]
+        exit_names[x] = (
+            named[0] if named else info[into[0][0]]["name"] if into else "a boundary road"
+        )
+
     solver_label = SOLVERS[solver][0]
-    fire_label = "No fire" if key is None else f"Fire {key[0]}, {key[1].replace('_', ' ')}"
+    fire_label = "No fire" if key is None else f"Fire in the {key[0]}, {WIND_LABELS[key[1]]}"
+    fire = (
+        None
+        if key is None
+        else fire_data(grid, proj, fires[key], key[0], key[1], roads, HORIZON_MIN)
+    )
+    meta = {
+        "generated_by": "experiments/export_app_timeline.py",
+        "scenario": scenario,
+        "solver": solver,
+        "label": f"{fire_label} ({solver_label})",
+        "fire_label": fire_label,
+        "solver_label": solver_label,
+        "model": "src/evac/time_expanded.py, built as in E4 (experiments/e4_fire_cost.py)",
+        "algorithm": f"{solver_label} (src/evac/), decomposed by src/evac/decompose.py, "
+        "minimum cut by src/evac/min_cut.py",
+        "step_seconds": e4.STEP_SECONDS,
+        "horizon_steps": expanded.horizon,
+        "horizon_min": HORIZON_MIN,
+        "cars_per_home": per_home,
+        "homes": len(homes),
+        "shelters": len(shelters),
+        "cars_at_homes": per_home * len(homes),
+        "cars_out": result.value,
+        "routes": data["paths"],
+        "cut_capacity": data["cut_capacity"],
+        "cut_road_copies": sum(len(step["cut"]) for step in data["steps"]),
+        "cut_roads": len(cut_roads),
+        "cut_homes": len(data["cut_homes"]),
+        "homes_sending": sum(1 for h in homes if sent[h]),
+        "layer1_rate_cars_per_hour": rate,
+        "rate_x_T": rate * HORIZON_MIN // 60,
+        "nodes": expanded.num_nodes,
+        "edges": expanded.num_edges,
+        "augmenting_paths": result.augmenting_paths,
+        "loops_replaced_by_waits": data["loops_replaced"],
+        "routes_with_loops": data["routes_unlooped"],
+    }
+    lines = story(data["steps"], meta, info, exit_names, position, fire, e4.STEP_SECONDS)
     return {
-        "meta": {
-            "generated_by": "experiments/export_app_timeline.py",
-            "scenario": scenario,
-            "solver": solver,
-            "label": f"{fire_label} ({solver_label})",
-            "fire_label": fire_label,
-            "solver_label": solver_label,
-            "model": "src/evac/time_expanded.py, built as in E4 (experiments/e4_fire_cost.py)",
-            "algorithm": f"{solver_label} (src/evac/), decomposed by src/evac/decompose.py, "
-            "minimum cut by src/evac/min_cut.py",
-            "step_seconds": e4.STEP_SECONDS,
-            "horizon_steps": expanded.horizon,
-            "horizon_min": HORIZON_MIN,
-            "cars_per_home": per_home,
-            "homes": len(homes),
-            "shelters": len(shelters),
-            "cars_at_homes": per_home * len(homes),
-            "cars_out": result.value,
-            "routes": data["paths"],
-            "cut_capacity": data["cut_capacity"],
-            "cut_road_copies": sum(len(step["cut"]) for step in data["steps"]),
-            "cut_roads": len(cut_roads),
-            "cut_homes": len(data["cut_homes"]),
-            "homes_sending": sum(1 for h in homes if sent[h]),
-            "layer1_rate_cars_per_hour": rate,
-            "rate_x_T": rate * HORIZON_MIN // 60,
-            "nodes": expanded.num_nodes,
-            "edges": expanded.num_edges,
-            "augmenting_paths": result.augmenting_paths,
-        },
+        "meta": meta,
+        "story": lines,
         "steps": data["steps"],
         "routes": data["routes"],
         "roads": {"capacity_per_step": capacity, "travel_steps": travel, "cut": cut_roads},
@@ -357,9 +636,7 @@ def export_scenario(scenario, solver, loaded, fires, grid):
         "cut_homes": data["cut_homes"],
         "shelters": [[x, out_at[x]] for x in shelters],  # [node, cars out through it by T]
         "nodes": nodes,
-        "fire": None
-        if key is None
-        else fire_data(grid, proj, fires[key], key[0], key[1], roads, HORIZON_MIN),
+        "fire": fire,
     }
 
 

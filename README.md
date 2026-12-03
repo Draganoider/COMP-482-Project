@@ -81,7 +81,7 @@ E1's times change from machine to machine.
 | Exit-Corridor Sensitivity | Evaluates Palisades Drive corridor capacities | `python experiments/exit_corridor_sensitivity.py` | `results/exit_corridor_sensitivity.csv` | seconds |
 | Outbound-Capacity Sensitivity | Evaluates limited discharge at boundary exits | `python experiments/outbound_capacity_sensitivity.py` | `results/outbound_capacity_sensitivity.csv` | seconds |
 | Map App Data | Decomposes the baseline max flow into home-to-exit routes and exports roads, flows, the minimum cut and the routes for the map app | `python experiments/export_app_data.py` | `results/app/network.json` | seconds |
-| Map App Timeline | E4's time-expanded max flow, step by step, for no fire and two fires, each solved by Ford-Fulkerson and Edmonds-Karp: cars on each road, cars waiting at each intersection, the time-expanded minimum cut, timed car routes and the fire, for the map's time view | `python experiments/export_app_timeline.py` | `results/app/timeline_*.json` (six files) and `results/app/timelines.json` | 1 min (not from the fresh-clone run) |
+| Map App Timeline | E4's time-expanded max flow, step by step, for no fire and two fires, each solved by Ford-Fulkerson and Edmonds-Karp: cars on each road, cars waiting at each intersection (with any loop a route drives drawn as waiting, D19), the time-expanded minimum cut, timed car routes, the fire and a "what's happening" line per step, for the map's time view | `python experiments/export_app_timeline.py` | `results/app/timeline_*.json` (six files) and `results/app/timelines.json` | 1 min (not from the fresh-clone run) |
 
 Times are from one fresh-clone run on a Windows 11 laptop (the 2026-12-02 entry in
 [findings.md](docs/llm-wiki/findings.md)); expect the same order of magnitude elsewhere.
@@ -142,7 +142,7 @@ commit. How we use them:
 
 - **Tools:** Claude Code and OpenAI Codex (@Draganoider: repository setup, code, documentation,
   pull request reviews, the fresh-clone reproducibility check of issue #29, and the stretch goals:
-  the map app, #36, #37 and #47, and the fire model, #31 to #33). *Other members: add the tools you used
+  the map app, #36, #37, #47 and #49, and the fire model, #31 to #33). *Other members: add the tools you used
   and what for.*
 - **What for:** drafting and refactoring code and tests, setting up the repository and its
   documentation, drafting analysis pages (pseudocode, correctness arguments and running times,
