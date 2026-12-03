@@ -27,6 +27,10 @@ app = [
   "fastapi>=0.110",
   "uvicorn>=0.29",
 ]
+# The final report's PDF: `pip install -e ".[report]"`, then `python report/final/build_report.py`.
+report = [
+  "markdown>=3.5",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
