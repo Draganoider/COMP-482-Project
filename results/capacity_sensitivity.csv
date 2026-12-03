@@ -1,0 +1,3 @@
+scenario,nodes,edges,max_flow
+baseline,876,3121,45600
+road_type,876,3121,50800

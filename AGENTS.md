@@ -76,13 +76,31 @@ it. A measurement goes in [findings.md](docs/llm-wiki/findings.md) instead.
 
 ## Current state
 
-**23 October 2026: Phase 2 (proposal) is next.** The team chose **topic 6, the Wildfire Evacuation
-Planner**, and **Python**, and agreed the roles ([docs/plan.md](docs/plan.md#team-and-roles)). The
-project is built in three layers, and **layer 1, the outline's baseline, is the main deliverable**:
-max flow for the cars per hour a Los Angeles road network can move to shelters, min cut for the
-bottleneck roads, then the closure and widening what-ifs. The fire extension (layer 2) and the map
-app (layer 3) come after it; [docs/plan.md](docs/plan.md#scope) has the scope. The folders and the
-Python tooling are set up; no algorithm code exists yet.
+**2 December 2026: Phase 2 (proposal) is submitted; Phase 3 (final report) is under way.** The
+[submitted proposal](report/proposal/proposal.pdf) is what we're graded against: **topic 6, the
+Wildfire Evacuation Planner**, in **Python**. **Layer 1 is the commitment**: max flow
+(Ford-Fulkerson and Edmonds-Karp) for the cars per hour the Pacific Palisades roads can move to
+shelters at the area's exits, min cut for the bottleneck roads, then the closure and widening
+what-ifs, with experiments E1–E3. The fire extension (layer 2) and the map app (layer 3) are
+stretch goals; [docs/plan.md](docs/plan.md#scope) has the scope, and decisions D10 and D14 the model.
+
+Layer 1 is implemented and measured. The analysis is in [analysis/](analysis/README.md); the
+algorithms are in `src/evac/`, each checked against NetworkX, and the min cut against brute force,
+in `tests/`. The road network is a committed OpenStreetMap snapshot in `data/`, with homes at
+residential intersections and shelters at the roads that leave the study area
+(`experiments/evacuation_network.py`). E1–E3 and the capacity sensitivity runs are in
+`experiments/`, their results in `results/` and [findings.md](docs/llm-wiki/findings.md), and the
+*Results and discussion* draft in `report/final/`. A full first draft of the final report is in
+`report/final/report.md` (its PDF builds with `python report/final/build_report.py`), with each
+section waiting for its owner to check and rewrite it. The map app (layer 3)
+has two views: layer 1's max flow as car routes (`src/evac/decompose.py`) with its bottlenecks
+(D15), and the evacuation over time on layer 2's time-expanded network, with queues, full roads
+and E4's fires, from `experiments/export_app_timeline.py` (D18), played smoothly with a clock, a
+cars-out bar, a chart and a "what's happening" line (D19).
+
+Layer 2's fire model and time-expanded network are implemented (`src/evac/fire.py`,
+`src/evac/time_expanded.py`), with experiment E4 (D16) and drafts of their analysis pages for the
+Algorithms Lead to check; E5 is not started.
 
 What has merged is in [CHANGELOG.md](CHANGELOG.md), and where each phase stands is in the plan's
 [Status](docs/plan.md#status) table. Update this paragraph when a phase starts or finishes, or a
@@ -188,6 +206,10 @@ Squash and rebase merging are turned off for the repository.
   [docs/plan.md](docs/plan.md#decisions).
 - **Issues own files.** Stick to the files your issue lists; that's how five people work at once
   without merge conflicts.
+- **Layers 2 and 3 extend layer 1; they never change it.** Layer 1 is what the report is graded
+  on. Add new modules and functions instead of changing layer 1's code, defaults or committed
+  `results/`, and put new assumptions (such as cars per home) in the extension, not in the
+  baseline. `tests/test_layer1_results.py` fails if a layer 1 number moves.
 
 ## Writing algorithm code
 
