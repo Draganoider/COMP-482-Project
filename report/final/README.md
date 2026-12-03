@@ -4,7 +4,12 @@
 any). The draft lives wherever the team writes together; link it here once it exists, and commit
 the submitted PDF and slides to this folder.
 
-- **Draft:** *link here*
+- **Draft:** [report.md](report.md), a full first draft written from the repository's evidence,
+  for each section's owner to check and rewrite (owners are in the comments at its top). Build
+  the PDF with `pip install -e ".[report]"` and then `python report/final/build_report.py`, which
+  writes `build/report.pdf` and `build/report.html` (open the HTML in a browser to copy it into
+  Google Docs with its formatting). [results_discussion.md](results_discussion.md) is the longer
+  results draft that section 5 was condensed from.
 - **Submitted PDF:** *added when submitted*
 
 ## Sections, owners and evidence

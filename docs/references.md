@@ -50,4 +50,5 @@ and how to get it, so the download script and this page agree.
 | [Uvicorn](https://www.uvicorn.org/) | >=0.29 (tested with 0.55.0) | BSD-3-Clause | Runs the map app's server (`.[app]` extra) |
 | [MapLibre GL JS](https://maplibre.org/) | 5.24.1, loaded from the unpkg CDN | BSD-3-Clause | The map app's base map, `app/static/` |
 | [deck.gl](https://deck.gl/) | 9.4.2, loaded from the unpkg CDN | MIT | The map app's roads, bottlenecks, homes, exits and moving cars (`PathLayer`, `ScatterplotLayer`, `TripsLayer`), `app/static/app.js` |
+| [Python-Markdown](https://python-markdown.github.io/) | >=3.5 (tested with 3.11.4) | BSD-3-Clause | Converts the final report's Markdown to HTML for its PDF, `report/final/build_report.py` (`.[report]` extra) |
 | [Requests](https://requests.readthedocs.io/) | >=2.32,<3 (tested with 2.34.2) | Apache-2.0 | Handles HTTP connection and timeout exceptions during road-network downloads |

@@ -90,7 +90,9 @@ in `tests/`. The road network is a committed OpenStreetMap snapshot in `data/`, 
 residential intersections and shelters at the roads that leave the study area
 (`experiments/evacuation_network.py`). E1–E3 and the capacity sensitivity runs are in
 `experiments/`, their results in `results/` and [findings.md](docs/llm-wiki/findings.md), and the
-*Results and discussion* draft in `report/final/`. The rest of the final report is still to write. The map app (layer 3)
+*Results and discussion* draft in `report/final/`. A full first draft of the final report is in
+`report/final/report.md` (its PDF builds with `python report/final/build_report.py`), with each
+section waiting for its owner to check and rewrite it. The map app (layer 3)
 has two views: layer 1's max flow as car routes (`src/evac/decompose.py`) with its bottlenecks
 (D15), and the evacuation over time on layer 2's time-expanded network, with queues, full roads
 and E4's fires, from `experiments/export_app_timeline.py` (D18), played smoothly with a clock, a
