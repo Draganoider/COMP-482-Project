@@ -46,12 +46,14 @@ BROWSER_COMMANDS = ["google-chrome", "google-chrome-stable", "chromium", "chromi
 
 CSS = """
 @page { size: Letter; margin: 0.8in 0.85in 0.8in 0.85in;
-        @bottom-right { content: counter(page); font: 9pt Georgia, serif; color: #555; }
-        @bottom-left { content: "FOOTER"; font: 8pt Georgia, serif; color: #999; } }
+        @bottom-right { content: counter(page); font: 9pt "Times New Roman", Times, serif;
+                        color: #555; }
+        @bottom-left { content: "FOOTER"; font: 8pt "Times New Roman", Times, serif;
+                       color: #999; } }
 @page :first { @bottom-right { content: none; } @bottom-left { content: none; } }
-html { font: 10.3pt/1.4 Georgia, "Times New Roman", serif; color: #111; }
+html { font: 11pt/1.35 "Times New Roman", Times, serif; color: #111; }
 body { margin: 0; }
-h1, h2, h3 { font-family: "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.2;
+h1, h2, h3 { font-family: "Times New Roman", Times, serif; line-height: 1.2;
              break-after: avoid; }
 h2 { font-size: 14pt; margin: 1.3em 0 0.45em; border-bottom: 1px solid #bbb;
      padding-bottom: 0.15em; }
@@ -64,7 +66,7 @@ code { font: 8.8pt Consolas, "Courier New", monospace; }
 pre { font: 8.3pt/1.35 Consolas, "Courier New", monospace; background: #f5f5f5;
       border: 1px solid #ddd; padding: 0.5em 0.7em; break-inside: avoid; overflow: hidden; }
 pre code { font: inherit; }
-table { border-collapse: collapse; margin: 0.6em auto; font-size: 9pt; break-inside: avoid; }
+table { border-collapse: collapse; margin: 0.6em auto; font-size: 9.5pt; break-inside: avoid; }
 th, td { border: 1px solid #bbb; padding: 0.22em 0.5em; vertical-align: top; text-align: left; }
 th { background: #eee; }
 td[align="right"], th[align="right"] { text-align: right; }

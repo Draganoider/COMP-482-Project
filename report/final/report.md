@@ -24,7 +24,7 @@ Comments like this one are not printed.
 
 COMP 482: Algorithms · California State University, Northridge · Fall 2026
 
-Instructor: *[instructor's name]*
+Instructor: Misbah Hoque
 
 | Member | Role |
 |---|---|
@@ -46,56 +46,64 @@ December 2026
 `git shortlog -sn`. Each member should check their own row and add what the log misses
 (meetings, reviews, writing). -->
 
-Everyone wrote code and documentation; each pull request was reviewed by a teammate. The table is
-built from the repository's changelog, where every entry names its author.
+Every member contributed to the analysis, code, or experiments, and to the report. Pull requests
+were merged into the team's `test` branch, with the Implementation Lead checking the code for
+accuracy. The table is built from the repository's changelog, where every entry names its author.
 
 | Member | Algorithm design and analysis | Code and tests | Experiments | Writing |
 |---|---|---|---|---|
-| **May Thu Soe Moe** | | Edmonds-Karp (`edmonds_karp.py`), minimum cut (`min_cut.py`) with the brute-force checker, the closure and widening what-ifs (`what_ifs.py`), each tested against NetworkX on 1,000 seeded random networks | | Project coordination, deadlines, submission; introduction |
-| **Abigail Artiga** | Problem statement (`analysis/problem.md`); pseudocode, correctness proofs and running times of Ford-Fulkerson, Edmonds-Karp, the minimum cut and the what-ifs (`max-flow.md`, `min-cut.md`) | | | Algorithm design section |
+| **May Thu Soe Moe** | None | Edmonds-Karp (`edmonds_karp.py`), minimum cut (`min_cut.py`) with the brute-force checker, the closure and widening what-ifs (`what_ifs.py`), each tested against NetworkX on 1,000 seeded random networks | None | Project coordination, deadlines, submission; introduction |
+| **Abigail Artiga** | Problem statement (`analysis/problem.md`); pseudocode, correctness proofs and running times of Ford-Fulkerson, Edmonds-Karp, the minimum cut and the what-ifs (`max-flow.md`, `min-cut.md`) | None | None | Algorithm design section |
 | **Yevhen Mishchenko** | Drafts of the flow decomposition, fire-spread and time-expanded analyses | Flow network and residual graph (`network.py`), random network generator, test harness and CI; flow decomposition; fire model and time-expanded network (layer 2); the map app (layer 3) | E4; the fresh-clone rerun of every experiment | README, repository documentation |
-| **Juan Razo** | | Road data download and processing (`fetch_roads.py`), the evacuation network with 33 boundary exits (`evacuation_network.py`), regression tests | E1, E2, E3 and the four capacity sensitivity analyses | Results and discussion |
-| **Nicole Uribe** | | Ford-Fulkerson (`ford_fulkerson.py`) with its operation counters, tested against NetworkX | | Report organisation, slides |
+| **Juan Razo** | None | Road data download and processing (`fetch_roads.py`), the evacuation network with 33 boundary exits (`evacuation_network.py`), regression tests | E1, E2, E3 and the four capacity sensitivity analyses | Results and discussion |
+| **Nicole Uribe** | None | Ford-Fulkerson (`ford_fulkerson.py`) with its operation counters, tested against NetworkX | None | Report organization, project contributions and references |
 
 **Use of AI tools.** AI coding assistants were used and are disclosed in the repository's README
-(*AI usage*). Every number in this report comes from running the code; none was estimated.
+under *AI usage*. Every number in this report comes from running the code, and none was estimated.
 
 ## 2. Introduction
 
-<!-- Owner: @msoemoe18. Built from the proposal's introduction. -->
+<!-- Owner: @msoemoe18. Rewritten by the owner in the team's Google Doc. -->
 
-In January 2025 the Palisades fire forced the evacuation of a hillside neighbourhood of Los Angeles
-with only a few roads out. Sunset Boulevard and the Pacific Coast Highway gridlocked, and a
-bulldozer had to push abandoned cars aside [6]. Whether a
-neighbourhood like this can be emptied in time depends on how many cars its roads can carry, and on
-which roads limit that.
+In January 2025, the Pacific Palisades wildfire in Los Angeles highlighted the challenges of
+evacuating communities through limited road networks. Major roads, including Sunset Boulevard and
+Pacific Coast Highway, experienced severe traffic congestion, and some residents were forced to
+abandon their vehicles during evacuation [6]. This event demonstrated how road capacity and traffic
+bottlenecks can affect evacuation efficiency during emergencies. Understanding these limitations is
+important for improving evacuation planning and identifying roads that may restrict the movement of
+vehicles.
 
-We ask two questions of the real road network of Pacific Palisades:
+This project, *Wildfire Evacuation Planner: Max Flow and Min Cut on the Pacific Palisades Road
+Network*, investigates how graph algorithms can be used to analyze evacuation capacity. We focus on
+two main research questions:
 
-1. **How many cars per hour can the roads move from homes to the edge of the area, and which roads
-   limit it?** This is a maximum-flow problem, and the limiting roads are a minimum cut.
-2. **What changes if a road is closed or widened, or a fire closes roads as it spreads?**
+1. How many vehicles per hour can the road network theoretically move from residential areas
+   toward evacuation exits, and which roads limit this capacity?
+2. How do road closures, road widening, and wildfire spread affect evacuation capacity and the
+   number of vehicles that can evacuate within a given time?
 
-**Approach.** We model the road network from OpenStreetMap as a flow network (section 3), implement
-Ford-Fulkerson and Edmonds-Karp ourselves, find the minimum cut from the residual graph, and re-solve
-the network for every possible road closure and widening (section 4). As an extension, a fire
-spreads over the map by Dijkstra's algorithm and closes roads, and a max flow on a time-expanded
-network counts the cars that get out before their roads close. Borgwardt et al. [3] model wildfire
-evacuation with the same time-expanded construction; we implement and compare the algorithms
-ourselves, starting from the static problem.
+To answer these questions, we model the Pacific Palisades road network using data from
+OpenStreetMap. Intersections are represented as vertices, and directed roads are represented as
+edges with estimated vehicle capacities. We implement Ford-Fulkerson and Edmonds-Karp to calculate
+maximum flow and use the minimum-cut algorithm to identify roads that limit evacuation capacity. We
+also analyze individual road closures and widening scenarios by recalculating maximum flow after
+each change. As an extension, we model wildfire spread using Dijkstra's algorithm and apply a
+time-expanded network to estimate how many vehicles can reach evacuation exits before roads close.
+Related research by Borgwardt et al. (2024) [3] also examines wildfire evacuation using
+time-expanded networks.
 
-**Contributions.**
+Our main contributions include implementing and testing these graph algorithms, providing
+correctness arguments and running-time analyses, and conducting reproducible experiments on
+synthetic and real road networks. The experiments compare algorithm performance, identify
+evacuation bottlenecks, and evaluate the effects of road changes and wildfire spread.
 
-- Our own implementations of Ford-Fulkerson, Edmonds-Karp, the minimum cut, flow decomposition,
-  Dijkstra with a binary heap and the time-expanded network, each checked against a reference
-  implementation or brute force in an automated test suite.
-- Proofs of correctness and running times in the course's notation (Kleinberg and Tardos [1]).
-- Five experiments (E1–E4 and four sensitivity analyses), each reproducible with one command,
-  testing four hypotheses (H1–H4).
-- The main finding: the network's capacity of **45,600 cars per hour** is limited by 55 roads next
-  to the area's exits, but a single minimum cut is not enough to tell which closures hurt or which
-  widenings help, and once each home has a finite number of cars, the interior roads, not the exits,
-  decide how fast the area empties.
+Our results show that the modeled Pacific Palisades network has a baseline maximum flow of 45,600
+vehicles per hour, limited by 55 minimum-cut roads near the evacuation exits. However, a single
+minimum cut does not identify every road closure that reduces flow or every widening that improves
+capacity. When the capacity of roads leaving the study area is included, maximum flow decreases to
+36,800 vehicles per hour. The time-expanded analysis further demonstrates that the static
+maximum-flow rate does not necessarily represent how quickly an entire community can evacuate,
+especially when each residential location has a limited number of vehicles.
 
 ## 3. Problem statement and model
 
@@ -430,7 +438,7 @@ Dijkstra run took 21–47 ms and at most 13,214 heap operations, within the 10*N
 ### 5.6 Strengths and limitations
 
 **Strengths.** Every algorithm is our own and is tested against an independent reference or brute
-force; the real network and the synthetic ones give the same algorithmic conclusions; every road was
+force; the real network and the synthetic ones show how algorithm performance varies with network characteristics; every road was
 tested for closure and widening rather than only the minimum-cut roads; every number in this report
 reruns from a fresh clone with one command per experiment; and the hypotheses were stated in advance in `findings.md`, and are
 reported here even where only partly supported.
