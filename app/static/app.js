@@ -276,8 +276,10 @@ async function main() {
   wireControls();
   fitTo(state.data);
   requestAnimationFrame(tick);
-  // ?view=time&scenario=east_calm&solver=edmonds_karp&t=600 opens the layer 2 view there.
+  // ?view=time&scenario=east_calm&solver=edmonds_karp&t=600 opens the layer 2 view there;
+  // &basemap=light starts on the light base map (used for the report's screenshot).
   const query = new URLSearchParams(location.search);
+  if (query.get("basemap") === "light") document.querySelector(".basemap")?.click();
   if (query.get("view") === "time") setView("time");
 }
 

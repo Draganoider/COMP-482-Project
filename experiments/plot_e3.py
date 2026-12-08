@@ -37,5 +37,7 @@ plt.legend(handles=[
 
 Path("results/e3").mkdir(parents=True, exist_ok=True)
 plt.savefig("results/e3/e3_widening_comparison.png", dpi=150, bbox_inches="tight")
+# A vector copy for the report, sharp at any zoom.
+plt.savefig("results/e3/e3_widening_comparison.svg", bbox_inches="tight")
 
 print("Graph saved to results/e3/e3_widening_comparison.png")

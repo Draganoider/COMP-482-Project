@@ -46,5 +46,7 @@ plt.legend(handles=[
 
 Path("results/e2").mkdir(parents=True, exist_ok=True)
 plt.savefig("results/e2/e2_top_closures.png", dpi=150, bbox_inches="tight")
+# A vector copy for the report, sharp at any zoom.
+plt.savefig("results/e2/e2_top_closures.svg", bbox_inches="tight")
 
 print("Graph saved to results/e2/e2_top_closures.png")

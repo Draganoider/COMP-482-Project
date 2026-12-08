@@ -46,5 +46,7 @@ plt.grid(True)
 # Save the graph
 Path("results/e1").mkdir(parents=True, exist_ok=True)
 plt.savefig("results/e1/e1_max_flow.png", dpi=150, bbox_inches="tight")
+# A vector copy for the report, sharp at any zoom.
+plt.savefig("results/e1/e1_max_flow.svg", bbox_inches="tight")
 
 print("Graph saved to results/e1/e1_max_flow.png")

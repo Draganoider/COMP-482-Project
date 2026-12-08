@@ -307,7 +307,7 @@ the flow is limited by the roads that feed the exits: the number says how many c
 exits can take, not how cars cross the area. Section 5.5 shows what changes when each home has a
 finite number of cars.
 
-![The baseline max flow on the map: roads coloured by the share of their capacity in use, the 55 minimum-cut roads in red, and the 33 exits in green.](../../app/screenshots/overview.png)
+![The baseline max flow on the map: roads coloured by the share of their capacity in use, the 55 minimum-cut roads in red, and the 33 exits in green.](figures/map-overview.png)
 
 ### 5.1 E1: Ford-Fulkerson against Edmonds-Karp
 
@@ -333,7 +333,7 @@ and 20. Ford-Fulkerson's augmentations divided by the flow value rose from 0.050
 0.9221 at 3,000, approaching its bound of *f*\*, while Edmonds-Karp's divided by *VE* stayed below
 0.002 at every size, far under its bound.
 
-![E1: median running time against network size, log-log.](../../results/e1/e1_max_flow.png)
+![E1: median running time against network size, log-log.](../../results/e1/e1_max_flow.svg)
 
 On the **real network** the result reverses: Ford-Fulkerson took a median 17.5581 ms and Edmonds-Karp
 27.8347 ms (Ford-Fulkerson 1.59 times faster), with 55 augmenting paths each. The flow value there is reached in few
@@ -361,7 +361,7 @@ road. H2 is only partly supported: we found no damaging road outside **every** m
 Fact 3's case did not occur on this network. No single closure stops the evacuation; the worst costs
 3.51%, because 33 exits give the network many alternatives.
 
-![E2: the roads whose closure costs the most capacity.](../../results/e2/e2_top_closures.png)
+![E2: the roads whose closure costs the most capacity.](../../results/e2/e2_top_closures.svg)
 
 ### 5.3 E3: Which road is best to widen
 
@@ -373,7 +373,7 @@ the same effect in isolation: with a single bottleneck, widening it gains 800; w
 bottlenecks in series, widening either gains 0. H3 is supported: the minimum cut is the right place
 to look for widenings, but being on it does not guarantee a gain.
 
-![E3 on two synthetic networks: with two equal bottlenecks in series, widening either road gains nothing; with a single bottleneck, widening it gains 800 cars/hour.](../../results/e3/e3_widening_comparison.png)
+![E3 on two synthetic networks: with two equal bottlenecks in series, widening either road gains nothing; with a single bottleneck, widening it gains 800 cars/hour.](../../results/e3/e3_widening_comparison.svg)
 
 ### 5.4 How much the capacity assumptions matter
 
@@ -428,7 +428,7 @@ western fire under the Santa Ana wind cost the most, 600 cars (15.0%), by closin
 interior homes need. H4 is partly supported: the bound and the effect of closures behave as
 predicted, but with a finite supply the count does not approach the smaller bound within 24 minutes.
 
-![E4: cars out against time, with and without each fire; the line is layer 1's rate × T.](../../results/e4/e4_cars_out.png)
+![E4: cars out against time, with and without each fire; the line is layer 1's rate × T.](../../results/e4/e4_cars_out.svg)
 
 **Running time on the expanded network.** At 24 minutes the network has 19,505 nodes and 70,280
 edges after pruning; Ford-Fulkerson took 72.7 s (1,787 augmenting paths) and Edmonds-Karp 89.5 s

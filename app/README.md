@@ -29,7 +29,9 @@ MapLibre, deck.gl and the map tiles from the internet, so the computer needs a c
 
 `http://127.0.0.1:8000/?view=time&scenario=east_calm&solver=edmonds_karp&t=720` opens the time
 view on a scenario (`none`, `east_calm`, `west_santa_ana`), a schedule (`ford_fulkerson`,
-`edmonds_karp`) and a time in seconds; that is how the screenshots were set up.
+`edmonds_karp`) and a time in seconds; that is how the screenshots were set up. `?basemap=light`
+starts on the light base map; the report's map figure (`report/final/figures/map-overview.png`) is
+`http://127.0.0.1:8000/?basemap=light` at 1280 × 760 with a device scale factor of 2.
 
 ## Rate view (layer 1)
 

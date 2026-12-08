@@ -3,6 +3,7 @@
 Run from the repository root:
 
     python experiments/e4_fire_cost.py
+    python experiments/e4_fire_cost.py --plot-only   # redraw e4_cars_out from the CSV, no rerun
 
 On the Pacific Palisades network (the committed snapshot, the 785 homes and 33 shelters of
 `evacuation_network.py`), for each horizon T it records the most cars that reach a shelter by T
@@ -18,7 +19,8 @@ Writes to results/e4/:
 - e4_travel_times.csv: how much rounding travel times up to whole steps lengthens each home's
   shortest route to a shelter.
 - e4_road_closing.csv: each road's closing time in minutes under each fire (empty: never).
-- e4_cars_out.png: cars out against T, with and without the fire, and rate x T as a line.
+- e4_cars_out.png and .svg: cars out against T, with and without the fire, and rate x T as a
+  line (the SVG is the copy the report uses).
 - e4_fire_maps.png: the fire's arrival times and the roads closed by the longest horizon.
 
 The modelling parameters (step, speeds, spread rate, wind strength, supply) are illustrative
@@ -370,6 +372,7 @@ def plot_cars_out(rows, rate):
     fig.suptitle(f"E4: Pacific Palisades, {STEP_SECONDS} s steps")
     fig.tight_layout()
     fig.savefig(RESULTS / "e4_cars_out.png", dpi=150)
+    fig.savefig(RESULTS / "e4_cars_out.svg")
     plt.close(fig)
 
 
@@ -417,7 +420,23 @@ def plot_fire_maps(grid, fires, roads):
     plt.close(fig)
 
 
+def plot_from_csv():
+    """Redraw the cars-out plot from the committed e4_fire_cost.csv, without rerunning E4."""
+    with open(RESULTS / "e4_fire_cost.csv", newline="") as file:
+        rows = list(csv.DictReader(file))
+    for r in rows:
+        for key in ("horizon_min", "cars_out", "rate_x_T", "supply_bound"):
+            r[key] = int(r[key]) if r[key] else None
+    first = rows[0]
+    rate = first["rate_x_T"] * 60 // first["horizon_min"]
+    plot_cars_out(rows, rate)
+    print(f"redrew {RESULTS / 'e4_cars_out.png'} and .svg from e4_fire_cost.csv")
+
+
 def main():
+    if "--plot-only" in sys.argv[1:]:
+        plot_from_csv()
+        return
     RESULTS.mkdir(parents=True, exist_ok=True)
     print(f"E4 on commit {git_commit()}, Python {platform.python_version()}, {platform.platform()}")
     graph, homes, shelters, rate, points, proj, roads = load_network()

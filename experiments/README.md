@@ -266,6 +266,8 @@ The files are saved in `results/e1/`:
 
 - `e1_augmenting_paths.png` — Log-log graph of augmenting paths normalized by maximum flow for Ford-Fulkerson and V × E for Edmonds-Karp.
 
+`plot_e1.py`, `plot_e2.py` and `plot_e3.py` redraw their plots from the committed CSVs and also write an SVG copy, which the report uses because it stays sharp at any zoom. For E4, `python experiments/e4_fire_cost.py --plot-only` redraws `e4_cars_out.png` and `.svg` from `e4_fire_cost.csv` without rerunning the experiment.
+
 To regenerate the augmenting-path graph from existing benchmark results without rerunning E1:
 
 ```bash
